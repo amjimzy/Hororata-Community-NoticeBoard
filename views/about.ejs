@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="/public/css/styles.css">
 </head>
 <body>
-// Header
+
 <nav class="navbar navbar-expand-lg navbar-light bg-light shadow-sm">
     <div class="container-fluid">
         <a class="navbar-brand fw-bold" href="/" style="color: #b91c1c; display: flex; align-items: center; gap: 0.5rem;">
@@ -31,9 +31,41 @@
                 <li class="nav-item"><a class="nav-link" href="/contact">Contact</a></li>
             </ul>
             <div class="d-flex gap-2">
-                <a href="/login" class="btn btn-outline-danger">Login</a>
-                <a href="/register" class="btn btn-danger">Create Account</a>
+    <% if (user) { %>
+        <!-- User is logged in -->
+        <% if (user.role === 'admin') { %>
+            <!-- Admin menu -->
+            <div class="dropdown">
+                <button class="btn btn-danger dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                    Admin Menu
+                </button>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="/admin/dashboard">Dashboard</a></li>
+                    <li><a class="dropdown-item" href="/profile">My Profile</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" href="/logout">Logout</a></li>
+                </ul>
             </div>
+        <% } else { %>
+            <!-- Regular user menu -->
+            <div class="dropdown">
+                <button class="btn btn-danger dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                    <%= user.name %>
+                </button>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="/profile">My Profile</a></li>
+                    <li><a class="dropdown-item" href="/my-notices">My Notices</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" href="/logout">Logout</a></li>
+                </ul>
+            </div>
+        <% } %>
+    <% } else { %>
+        <!-- Not logged in -->
+        <a href="/login" class="btn btn-outline-danger">Login</a>
+        <a href="/register" class="btn btn-danger">Create Account</a>
+    <% } %>
+</div>
         </div>
     </div>
 </nav>

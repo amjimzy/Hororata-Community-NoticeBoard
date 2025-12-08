@@ -46,6 +46,13 @@
             <p>Login to your Hororata Community account</p>
         </div>
 
+        <!-- Show error message if login fails -->
+        <% if (error) { %>
+            <div class="alert alert-danger" role="alert">
+                <%= error %>
+            </div>
+        <% } %>
+
         <form action="/login" method="POST" class="login-form">
             <div class="mb-3">
                 <label for="email" class="form-label">Email Address</label>
@@ -80,7 +87,7 @@
 </div>
 
 <footer>
-    <p>© 2024 Hororata Community Noticeboard. All Rights Reserved.</p>
+    <p>© 2025 Hororata Community Noticeboard. All Rights Reserved.</p>
     <p>📍 Hororata, Canterbury, New Zealand</p>
 </footer>
 
