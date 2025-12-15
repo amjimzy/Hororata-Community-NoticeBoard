@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= notice.title %> - Hororata</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/public/css/styles.css">
+    <style>
+        .image-carousel {
+            margin-bottom: 2rem;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        .carousel-image {
+            width: 100%;
+            height: 500px;
+            object-fit: cover;
+        }
+        .carousel-control-prev-icon,
+        .carousel-control-next-icon {
+            background-color: rgba(185, 28, 28, 0.9);
+            border-radius: 50%;
+            padding: 20px;
+            width: 50px;
+            height: 50px;
+        }
+        .carousel-control-prev:hover .carousel-control-prev-icon,
+        .carousel-control-next:hover .carousel-control-next-icon {
+            background-color: rgba(185, 28, 28, 1);
+        }
+        .carousel-indicators {
+            margin-bottom: 1rem;
+        }
+        .carousel-indicators button {
+            background-color: #b91c1c;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            opacity: 0.5;
+        }
+        .carousel-indicators button.active {
+            opacity: 1;
+        }
+        .image-counter-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: rgba(0, 0, 0, 0.75);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            z-index: 10;
+        }
+        .detail-badge {
+            font-size: 1rem;
+            padding: 0.5rem 1.5rem;
+            border-radius: 20px;
+            display: inline-block;
+            margin-bottom: 1rem;
+        }
+        .detail-meta {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+        }
+        .detail-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+            font-size: 1rem;
+        }
+        .detail-meta-item:last-child {
+            margin-bottom: 0;
+        }
+        .detail-description {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: #333;
+            white-space: pre-wrap;
+        }
+        .no-image-placeholder {
+            width: 100%;
+            height: 300px;
+            background: linear-gradient(135deg, #f5f5f5 0%, #e0e0e0 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+        }
+        .no-image-placeholder div {
+            text-align: center;
+            color: #999;
+        }
+        .no-image-placeholder .icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+        @media (max-width: 768px) {
+            .carousel-image {
+                height: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-light bg-light shadow-sm">
+    <div class="container-fluid">
+        <a class="navbar-brand fw-bold" href="/" style="color: #b91c1c; display: flex; align-items: center; gap: 0.5rem;">
+            <div style="font-size: 2rem;">🏘️</div>
+            <div style="line-height: 1.1;">
+                <div style="font-size: 1.2rem;">HORORATA</div>
+                <div style="font-size: 0.5rem; font-weight: 400; color: #666; letter-spacing: 0.05em;">COMMUNITY NOTICEBOARD</div>
+            </div>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav mx-auto">
+                <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+                <li class="nav-item"><a class="nav-link" href="/notices">Notices</a></li>
+                <li class="nav-item"><a class="nav-link" href="/events">Events</a></li>
+                <li class="nav-item"><a class="nav-link" href="/about">About</a></li>
+                <li class="nav-item"><a class="nav-link" href="/contact">Contact</a></li>
+            </ul>
+            <div class="d-flex gap-2">
+                <% if (user) { %>
+                    <% if (user.role === 'admin') { %>
+                        <div class="dropdown">
+                            <button class="btn btn-danger dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                Admin Menu
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="/admin/dashboard">Dashboard</a></li>
+                                <li><a class="dropdown-item" href="/profile">My Profile</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="/logout">Logout</a></li>
+                            </ul>
+                        </div>
+                    <% } else { %>
+                        <div class="dropdown">
+                            <button class="btn btn-danger dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                <%= user.name %>
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="/profile">My Profile</a></li>
+                                <li><a class="dropdown-item" href="/my-notices">My Notices</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="/logout">Logout</a></li>
+                            </ul>
+                        </div>
+                    <% } %>
+                <% } else { %>
+                    <a href="/login" class="btn btn-outline-danger">Login</a>
+                    <a href="/register" class="btn btn-danger">Create Account</a>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div class="page-header">
+    <div class="container">
+        <a href="/notices" class="btn btn-outline-light mb-3">← Back to Notices</a>
+        <h1><%= notice.title %></h1>
+    </div>
+</div>
+
+<div class="section">
+    <div class="row justify-content-center">
+        <div class="col-lg-10 col-xl-8">
+            <div class="card shadow-sm">
+                <div class="card-body p-4 p-md-5">
+                    <span class="detail-badge badge-<%= notice.category %>">
+                        <%= notice.badge %>
+                    </span>
+
+                    <!-- Parse images array -->
+                    <% 
+                    var images = [];
+                    if (notice.images) {
+                        try {
+                            images = JSON.parse(notice.images);
+                            console.log('Parsed images:', images); // Debug log
+                        } catch(e) {
+                            console.error('Error parsing images:', e); // Debug log
+                            images = [];
+                        }
+                    }
+                    // Fallback to old single image column if exists
+                    if (images.length === 0 && notice.image) {
+                        images = [notice.image];
+                    }
+                    %>
+                    
+                    <% if (images.length > 0) { %>
+                        <!-- Image Carousel with Counter -->
+                        <div id="noticeCarousel" class="carousel slide image-carousel" data-bs-ride="false">
+                            <!-- Image Counter Badge -->
+                            <% if (images.length > 1) { %>
+                                <div class="image-counter-badge">
+                                    <span id="currentSlide">1</span> / <%= images.length %>
+                                </div>
+                            <% } %>
+                            
+                            <!-- Carousel Indicators (dots) -->
+                            <% if (images.length > 1) { %>
+                                <div class="carousel-indicators">
+                                    <% images.forEach(function(img, index) { %>
+                                        <button type="button" 
+                                                data-bs-target="#noticeCarousel" 
+                                                data-bs-slide-to="<%= index %>" 
+                                                <%= index === 0 ? 'class="active" aria-current="true"' : '' %> 
+                                                aria-label="Slide <%= index + 1 %>">
+                                        </button>
+                                    <% }); %>
+                                </div>
+                            <% } %>
+                            
+                            <!-- Carousel Images -->
+                            <div class="carousel-inner">
+                                <% images.forEach(function(img, index) { %>
+                                    <div class="carousel-item <%= index === 0 ? 'active' : '' %>">
+                                        <img src="<%= img %>" 
+                                             class="d-block carousel-image" 
+                                             alt="<%= notice.title %> - Image <%= index + 1 %>"
+                                             onerror="this.src='/public/images/placeholder.jpg'">
+                                    </div>
+                                <% }); %>
+                            </div>
+                            
+                            <!-- Navigation Arrows (only show if multiple images) -->
+                            <% if (images.length > 1) { %>
+                                <button class="carousel-control-prev" type="button" data-bs-target="#noticeCarousel" data-bs-slide="prev">
+                                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                                    <span class="visually-hidden">Previous</span>
+                                </button>
+                                <button class="carousel-control-next" type="button" data-bs-target="#noticeCarousel" data-bs-slide="next">
+                                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                                    <span class="visually-hidden">Next</span>
+                                </button>
+                            <% } %>
+                        </div>
+                    <% } else { %>
+                        <!-- No Image Placeholder -->
+                        <div class="no-image-placeholder">
+                            <div>
+                                <div class="icon">📷</div>
+                                <div>No images available</div>
+                            </div>
+                        </div>
+                    <% } %>
+
+                    <!-- Notice Details -->
+                    <div class="detail-meta">
+                        <div class="detail-meta-item">
+                            <strong>👤 Posted by:</strong> <%= notice.author %>
+                        </div>
+                        <div class="detail-meta-item">
+                            <strong>📅 Date:</strong> <%= notice.date %>
+                        </div>
+                        <div class="detail-meta-item">
+                            <strong>📍 Location:</strong> <%= notice.location %>
+                        </div>
+                        <div class="detail-meta-item">
+                            <strong>🏷️ Category:</strong> <%= notice.badge %>
+                        </div>
+                        <% if (images.length > 0) { %>
+                            <div class="detail-meta-item">
+                                <strong>📸 Images:</strong> <%= images.length %> photo<%= images.length > 1 ? 's' : '' %>
+                            </div>
+                        <% } %>
+                    </div>
+
+                    <!-- Description -->
+                    <div>
+                        <h4 style="color: #b91c1c; margin-bottom: 1rem;">Description</h4>
+                        <p class="detail-description"><%= notice.description %></p>
+                    </div>
+
+                    <!-- Edit/Delete buttons (only for owner or admin) -->
+                    <% if (user && (user.id === notice.user_id || user.role === 'admin')) { %>
+                        <hr class="my-4">
+                        <div class="d-flex gap-2">
+                            <a href="/edit-notice/<%= notice.id %>" class="btn btn-primary">✏️ Edit Notice</a>
+                            <button type="button" 
+                                    class="btn btn-danger" 
+                                    data-bs-toggle="modal" 
+                                    data-bs-target="#deleteModal" 
+                                    data-notice-id="<%= notice.id %>" 
+                                    data-notice-title="<%= notice.title %>">
+                                🗑️ Delete Notice
+                            </button>
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+
+            <div class="text-center mt-4">
+                <a href="/notices" class="btn btn-outline-danger btn-lg">← Back to All Notices</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Delete Notice</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete "<strong id="noticeTitle"></strong>"?</p>
+                <p class="text-muted small mb-0">This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form id="deleteForm" method="POST" style="display: inline;">
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <p>© 2025 Hororata Community Noticeboard. All Rights Reserved.</p>
+    <p>📍 Hororata, Canterbury, New Zealand</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// Update image counter when carousel slides
+var carousel = document.getElementById('noticeCarousel');
+if (carousel) {
+    carousel.addEventListener('slide.bs.carousel', function (event) {
+        var currentSlideElement = document.getElementById('currentSlide');
+        if (currentSlideElement) {
+            currentSlideElement.textContent = event.to + 1;
+        }
+    });
+}
+
+// Delete modal handler
+var deleteModal = document.getElementById('deleteModal');
+if (deleteModal) {
+    deleteModal.addEventListener('show.bs.modal', function (event) {
+        var button = event.relatedTarget;
+        var noticeId = button.getAttribute('data-notice-id');
+        var noticeTitle = button.getAttribute('data-notice-title');
+        document.getElementById('noticeTitle').textContent = noticeTitle;
+        document.getElementById('deleteForm').action = '/delete-notice/' + noticeId;
+    });
+}
+
+// Keyboard navigation for carousel
+document.addEventListener('keydown', function(e) {
+    var carousel = document.getElementById('noticeCarousel');
+    if (!carousel) return;
+    
+    var bsCarousel = bootstrap.Carousel.getInstance(carousel);
+    if (!bsCarousel) return;
+    
+    if (e.key === 'ArrowLeft') {
+        bsCarousel.prev();
+    } else if (e.key === 'ArrowRight') {
+        bsCarousel.next();
+    }
+});
+
+// Debug: Log images array to console
+console.log('Notice images loaded:', <%= JSON.stringify(images) %>);
+</script>
+</body>
+</html>

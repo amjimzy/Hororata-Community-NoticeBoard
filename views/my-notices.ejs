@@ -7,6 +7,46 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/public/css/styles.css">
+    <style>
+        /* Override notice card styles for My Notices page */
+        .notices-grid {
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 2rem;
+        }
+        
+        .notice-card {
+            padding: 2rem;
+            min-height: 280px;
+        }
+        
+        .notice-title {
+            font-size: 1.4rem;
+            margin-bottom: 1rem;
+        }
+        
+        .notice-description {
+            font-size: 1rem;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+        
+        .notice-meta {
+            font-size: 0.95rem;
+            margin-bottom: 1rem;
+        }
+        
+        .notice-badge {
+            font-size: 0.9rem;
+            padding: 0.4rem 1.2rem;
+            margin-bottom: 1rem;
+        }
+        
+        @media (max-width: 768px) {
+            .notices-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
 </head>
 <body>
 
@@ -90,25 +130,48 @@
         
         <div class="notices-grid">
             <% notices.forEach(function(notice) { %>
-                <div class="notice-card" data-category="<%= notice.category %>">
-                    <div class="notice-content">
-                        <span class="notice-badge badge-<%= notice.category %>">
-                            <%= notice.badge %>
-                        </span>
-                        <div class="notice-meta">
-                            <span>📅 <%= notice.date %></span>
-                            <span>📍 <%= notice.location %></span>
+                <div class="notice-card" data-category="<%= notice.category %>" onclick="window.location.href='/notice/<%= notice.id %>'">
+                    <span class="notice-badge badge-<%= notice.category %>">
+                        <%= notice.badge %>
+                    </span>
+                    
+                    <!-- Image Preview -->
+                    <% if (notice.image) { %>
+                        <img src="<%= notice.image %>" alt="<%= notice.title %>" class="notice-image-preview">
+                    <% } %>
+                    
+                    <div class="notice-meta">
+                        <span>📅 <%= notice.date %></span>
+                        <span>📍 <%= notice.location %></span>
+                    </div>
+                    <h3 class="notice-title"><%= notice.title %></h3>
+                    
+                    <!-- Truncated description -->
+                    <p class="notice-description">
+                        <%= notice.description.length > 150 ? notice.description.substring(0, 150) + '...' : notice.description %>
+                    </p>
+                    
+                    <% if (notice.description.length > 150) { %>
+                        <a href="/notice/<%= notice.id %>" class="text-danger fw-bold" style="text-decoration: none;" onclick="event.stopPropagation()">
+                            Read more →
+                        </a>
+                    <% } %>
+                    
+                    <div class="notice-footer">
+                        <div class="author">
+                            <span>👤 <%= notice.author %></span>
                         </div>
-                        <h3 class="notice-title"><%= notice.title %></h3>
-                        <p class="notice-description"><%= notice.description %></p>
-                        <div class="notice-footer">
-                            <div class="author">
-                                <span>👤 <%= notice.author %></span>
-                            </div>
-                            <div class="d-flex gap-2">
-                                <button class="btn btn-sm btn-warning">Edit</button>
-                                <button class="btn btn-sm btn-danger">Delete</button>
-                            </div>
+                        <div class="d-flex gap-2">
+                            <a href="/edit-notice/<%= notice.id %>" class="btn btn-sm btn-primary" onclick="event.stopPropagation()">Edit</a>
+                            <button type="button" 
+                                    class="btn btn-sm btn-danger" 
+                                    data-bs-toggle="modal" 
+                                    data-bs-target="#deleteModal"
+                                    data-notice-id="<%= notice.id %>"
+                                    data-notice-title="<%= notice.title %>"
+                                    onclick="event.stopPropagation()">
+                                Delete
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -117,11 +180,44 @@
     <% } %>
 </div>
 
+<!-- Simple Centered Delete Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Delete Notice</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete "<strong id="noticeTitle"></strong>"?</p>
+                <p class="text-muted small mb-0">This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form id="deleteForm" method="POST" style="display: inline;">
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
 <footer>
-    <p>© 2024 Hororata Community Noticeboard. All Rights Reserved.</p>
+    <p>© 2025 Hororata Community Noticeboard. All Rights Reserved.</p>
     <p>📍 Hororata, Canterbury, New Zealand</p>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// Handle delete modal
+document.getElementById('deleteModal').addEventListener('show.bs.modal', function (event) {
+    var button = event.relatedTarget;
+    var noticeId = button.getAttribute('data-notice-id');
+    var noticeTitle = button.getAttribute('data-notice-title');
+    
+    document.getElementById('noticeTitle').textContent = noticeTitle;
+    document.getElementById('deleteForm').action = '/delete-notice/' + noticeId;
+});
+</script>
 </body>
 </html>

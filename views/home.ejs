@@ -31,44 +31,41 @@
                 <li class="nav-item"><a class="nav-link" href="/contact">Contact</a></li>
             </ul>
             <div class="d-flex gap-2">
-    <% if (user) { %>
-        <!-- User is logged in -->
-        <% if (user.role === 'admin') { %>
-            <!-- Admin menu -->
-            <div class="dropdown">
-                <button class="btn btn-danger dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                    Admin Menu
-                </button>
-                <ul class="dropdown-menu">
-                    <li><a class="dropdown-item" href="/admin/dashboard">Dashboard</a></li>
-                    <li><a class="dropdown-item" href="/profile">My Profile</a></li>
-                    <li><hr class="dropdown-divider"></li>
-                    <li><a class="dropdown-item" href="/logout">Logout</a></li>
-                </ul>
+                <% if (user) { %>
+                    <% if (user.role === 'admin') { %>
+                        <div class="dropdown">
+                            <button class="btn btn-danger dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                Admin Menu
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="/admin/dashboard">Dashboard</a></li>
+                                <li><a class="dropdown-item" href="/profile">My Profile</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="/logout">Logout</a></li>
+                            </ul>
+                        </div>
+                    <% } else { %>
+                        <div class="dropdown">
+                            <button class="btn btn-danger dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                <%= user.name %>
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="/profile">My Profile</a></li>
+                                <li><a class="dropdown-item" href="/my-notices">My Notices</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="/logout">Logout</a></li>
+                            </ul>
+                        </div>
+                    <% } %>
+                <% } else { %>
+                    <a href="/login" class="btn btn-outline-danger">Login</a>
+                    <a href="/register" class="btn btn-danger">Create Account</a>
+                <% } %>
             </div>
-        <% } else { %>
-            <!-- Regular user menu -->
-            <div class="dropdown">
-                <button class="btn btn-danger dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                    <%= user.name %>
-                </button>
-                <ul class="dropdown-menu">
-                    <li><a class="dropdown-item" href="/profile">My Profile</a></li>
-                    <li><a class="dropdown-item" href="/my-notices">My Notices</a></li>
-                    <li><hr class="dropdown-divider"></li>
-                    <li><a class="dropdown-item" href="/logout">Logout</a></li>
-                </ul>
-            </div>
-        <% } %>
-    <% } else { %>
-        <!-- Not logged in -->
-        <a href="/login" class="btn btn-outline-danger">Login</a>
-        <a href="/register" class="btn btn-danger">Create Account</a>
-    <% } %>
-</div>
         </div>
     </div>
 </nav>
+
 <div class="hero">
     <h1>Welcome to Hororata Community Noticeboard</h1>
     <p>Find jobs, services, items for sale, lost and found, and garage sales all in one place.</p>
@@ -90,23 +87,34 @@
     </div>
 
     <div class="notices-grid" id="noticesGrid">
-        <% for(var i = 0; i < 3 && i < notices.length; i++) { %>
-            <div class="notice-card" data-category="<%= notices[i].category %>">
+        <% for(var i = 0; i < 6 && i < notices.length; i++) { %>
+            <div class="notice-card" data-category="<%= notices[i].category %>" onclick="window.location.href='/notice/<%= notices[i].id %>'">
                 <div class="notice-content">
                     <span class="notice-badge badge-<%= notices[i].category %>">
                         <%= notices[i].badge %>
                     </span>
+                    
+                    <!-- Image Preview -->
+                    <% if (notices[i].image) { %>
+                        <img src="<%= notices[i].image %>" alt="<%= notices[i].title %>" class="notice-image-preview">
+                    <% } %>
+                    
                     <div class="notice-meta">
                         <span>📅 <%= notices[i].date %></span>
                         <span>📍 <%= notices[i].location %></span>
                     </div>
                     <h3 class="notice-title"><%= notices[i].title %></h3>
-                    <p class="notice-description"><%= notices[i].description %></p>
+                    
+                    <!-- Truncated description -->
+                    <p class="notice-description">
+                        <%= notices[i].description.length > 100 ? notices[i].description.substring(0, 100) + '...' : notices[i].description %>
+                    </p>
+                    
                     <div class="notice-footer">
                         <div class="author">
                             <span>👤 <%= notices[i].author %></span>
                         </div>
-                        <a href="/notices" class="read-more">View Details →</a>
+                        <a href="/notice/<%= notices[i].id %>" class="read-more" onclick="event.stopPropagation()">View Details →</a>
                     </div>
                 </div>
             </div>
@@ -152,17 +160,17 @@
 <div class="section">
     <div class="row text-center">
         <div class="col-md-4 mb-3">
-            <h3 style="color: #2d5f4d;">📋</h3>
+            <h3 style="color: #b91c1c;">📋</h3>
             <h4>Browse Notices</h4>
             <p>Find local jobs, services, and items for sale</p>
         </div>
         <div class="col-md-4 mb-3">
-            <h3 style="color: #2d5f4d;">📅</h3>
+            <h3 style="color: #b91c1c;">📅</h3>
             <h4>Community Events</h4>
             <p>Stay informed about upcoming gatherings</p>
         </div>
         <div class="col-md-4 mb-3">
-            <h3 style="color: #2d5f4d;">💬</h3>
+            <h3 style="color: #b91c1c;">💬</h3>
             <h4>Connect Locally</h4>
             <p>Build relationships with your neighbours</p>
         </div>
