@@ -15,10 +15,28 @@
             box-shadow: 0 4px 6px rgba(0,0,0,0.1);
             position: relative;
         }
+        .carousel-inner {
+            position: relative;
+            width: 100%;
+            overflow: hidden;
+        }
+        .carousel-item {
+            position: relative;
+            display: none;
+            float: left;
+            width: 100%;
+            margin-right: -100%;
+            backface-visibility: hidden;
+            transition: transform 0.6s ease-in-out;
+        }
+        .carousel-item.active {
+            display: block;
+        }
         .carousel-image {
             width: 100%;
             height: 500px;
             object-fit: cover;
+            display: block;
         }
         .carousel-control-prev-icon,
         .carousel-control-next-icon {
@@ -58,11 +76,15 @@
             z-index: 10;
         }
         .detail-badge {
-            font-size: 1rem;
-            padding: 0.5rem 1.5rem;
+            font-size: 0.75rem;
+            padding: 0.4rem 1rem;
             border-radius: 20px;
             display: inline-block;
             margin-bottom: 1rem;
+            font-weight: 600;
+            white-space: nowrap;
+            width: auto;
+            max-width: fit-content;
         }
         .detail-meta {
             background: #f8f9fa;
@@ -205,7 +227,7 @@
                     
                     <% if (images.length > 0) { %>
                         <!-- Image Carousel with Counter -->
-                        <div id="noticeCarousel" class="carousel slide image-carousel" data-bs-ride="false">
+                        <div id="noticeCarousel" class="carousel slide image-carousel" data-bs-ride="carousel" data-bs-interval="false">
                             <!-- Image Counter Badge -->
                             <% if (images.length > 1) { %>
                                 <div class="image-counter-badge">
@@ -220,7 +242,8 @@
                                         <button type="button" 
                                                 data-bs-target="#noticeCarousel" 
                                                 data-bs-slide-to="<%= index %>" 
-                                                <%= index === 0 ? 'class="active" aria-current="true"' : '' %> 
+                                                class="<%= index === 0 ? 'active' : '' %>"
+                                                <%= index === 0 ? 'aria-current="true"' : '' %>
                                                 aria-label="Slide <%= index + 1 %>">
                                         </button>
                                     <% }); %>
@@ -342,46 +365,62 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-// Update image counter when carousel slides
-var carousel = document.getElementById('noticeCarousel');
-if (carousel) {
-    carousel.addEventListener('slide.bs.carousel', function (event) {
-        var currentSlideElement = document.getElementById('currentSlide');
-        if (currentSlideElement) {
-            currentSlideElement.textContent = event.to + 1;
+(function() {
+    // @ts-nocheck
+    // Parse images from EJS - eslint-disable-next-line
+    var images = <%- JSON.stringify(images) %>;
+    
+    // Wait for DOM to be ready
+    document.addEventListener('DOMContentLoaded', function() {
+        var carouselElement = document.getElementById('noticeCarousel');
+        
+        if (!carouselElement) {
+            return;
+        }
+        
+        // Initialize Bootstrap carousel
+        try {
+            var carousel = new bootstrap.Carousel(carouselElement, {
+                interval: false,
+                wrap: true,
+                keyboard: true,
+                ride: false
+            });
+            
+            // Update image counter when carousel slides
+            carouselElement.addEventListener('slide.bs.carousel', function (event) {
+                var currentSlideElement = document.getElementById('currentSlide');
+                if (currentSlideElement) {
+                    currentSlideElement.textContent = event.to + 1;
+                }
+            });
+            
+            // Keyboard navigation
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'ArrowLeft') {
+                    carousel.prev();
+                } else if (e.key === 'ArrowRight') {
+                    carousel.next();
+                }
+            });
+            
+        } catch (error) {
+            console.error('Error initializing carousel:', error);
         }
     });
-}
-
-// Delete modal handler
-var deleteModal = document.getElementById('deleteModal');
-if (deleteModal) {
-    deleteModal.addEventListener('show.bs.modal', function (event) {
-        var button = event.relatedTarget;
-        var noticeId = button.getAttribute('data-notice-id');
-        var noticeTitle = button.getAttribute('data-notice-title');
-        document.getElementById('noticeTitle').textContent = noticeTitle;
-        document.getElementById('deleteForm').action = '/delete-notice/' + noticeId;
-    });
-}
-
-// Keyboard navigation for carousel
-document.addEventListener('keydown', function(e) {
-    var carousel = document.getElementById('noticeCarousel');
-    if (!carousel) return;
     
-    var bsCarousel = bootstrap.Carousel.getInstance(carousel);
-    if (!bsCarousel) return;
-    
-    if (e.key === 'ArrowLeft') {
-        bsCarousel.prev();
-    } else if (e.key === 'ArrowRight') {
-        bsCarousel.next();
+    // Delete modal handler
+    var deleteModal = document.getElementById('deleteModal');
+    if (deleteModal) {
+        deleteModal.addEventListener('show.bs.modal', function (event) {
+            var button = event.relatedTarget;
+            var noticeId = button.getAttribute('data-notice-id');
+            var noticeTitle = button.getAttribute('data-notice-title');
+            document.getElementById('noticeTitle').textContent = noticeTitle;
+            document.getElementById('deleteForm').action = '/delete-notice/' + noticeId;
+        });
     }
-});
-
-// Debug: Log images array to console
-console.log('Notice images loaded:', <%= JSON.stringify(images) %>);
+})();
 </script>
 </body>
 </html>

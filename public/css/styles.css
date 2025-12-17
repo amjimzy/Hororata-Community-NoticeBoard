@@ -300,13 +300,18 @@ body {
     transform: scale(1.02);
 }
 
-.notice-badge {
+/* FIXED: Consistent Badge Styling Across ALL Pages */
+.notice-badge,
+.detail-badge {
     display: inline-block;
-    padding: 0.3rem 1rem;
+    padding: 0.4rem 1rem;
     border-radius: 20px;
-    font-size: 0.85rem;
+    font-size: 0.75rem;
     font-weight: 600;
     margin-bottom: 0.5rem;
+    white-space: nowrap;
+    width: auto;
+    max-width: fit-content;
 }
 
 /* Badge Colors - Red Palette */
@@ -399,14 +404,6 @@ body {
     border-radius: 12px;
     margin-bottom: 2rem;
     box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-}
-
-.detail-badge {
-    font-size: 1rem;
-    padding: 0.5rem 1.5rem;
-    border-radius: 20px;
-    display: inline-block;
-    margin-bottom: 1rem;
 }
 
 .detail-meta {

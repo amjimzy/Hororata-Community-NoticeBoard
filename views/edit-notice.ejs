@@ -43,6 +43,88 @@
             resize: vertical;
         }
         
+        .current-images {
+            margin-bottom: 1.5rem;
+            padding: 1.5rem;
+            background: #f9f9f9;
+            border-radius: 8px;
+        }
+        
+        .current-images h5 {
+            color: #333;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .image-preview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+        
+        .image-preview-item {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            background: white;
+        }
+        
+        .image-preview-item img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            display: block;
+        }
+        
+        .image-delete-btn {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            background: rgba(185, 28, 28, 0.9);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+            z-index: 10;
+            line-height: 1;
+        }
+        
+        .image-delete-btn:hover {
+            background: rgba(153, 27, 27, 1);
+            transform: scale(1.1);
+        }
+        
+        .image-delete-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .image-preview-item.marked-delete {
+            opacity: 0.5;
+            position: relative;
+        }
+        
+        .image-preview-item.marked-delete::after {
+            content: '🗑️ Will be deleted';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(185, 28, 28, 0.95);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
         .file-upload-area {
             border: 2px dashed #ddd;
             border-radius: 6px;
@@ -74,39 +156,6 @@
             margin-top: 0.5rem;
         }
         
-        .current-images {
-            margin-top: 1rem;
-            padding: 1rem;
-            background: #f9f9f9;
-            border-radius: 6px;
-        }
-        
-        .current-images h5 {
-            color: #333;
-            font-size: 1rem;
-            margin-bottom: 0.75rem;
-        }
-        
-        .image-preview-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-            gap: 1rem;
-        }
-        
-        .image-preview {
-            position: relative;
-            border-radius: 6px;
-            overflow: hidden;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-        }
-        
-        .image-preview img {
-            width: 100%;
-            height: 120px;
-            object-fit: cover;
-            display: block;
-        }
-        
         .btn-submit {
             background: #b91c1c;
             color: white;
@@ -122,6 +171,17 @@
             background: #991b1b;
             transform: translateY(-2px);
             box-shadow: 0 4px 12px rgba(185, 28, 28, 0.3);
+        }
+        
+        .image-count-badge {
+            display: inline-block;
+            background: #b91c1c;
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
         }
     </style>
 </head>
@@ -186,14 +246,13 @@
 <div class="page-header">
     <div class="container">
         <h1>Edit Notice</h1>
-        <p>Update your notice information</p>
+        <p>Update your notice information and manage images</p>
     </div>
 </div>
 
 <div class="section">
     <div class="form-container">
-        <!-- IMPORTANT: enctype MUST be multipart/form-data for file uploads -->
-        <form action="/edit-notice/<%= notice.id %>" method="POST" enctype="multipart/form-data">
+        <form action="/edit-notice/<%= notice.id %>" method="POST" enctype="multipart/form-data" id="editForm">
             
             <div class="form-group">
                 <label for="category" class="form-label">Category *</label>
@@ -217,57 +276,72 @@
             </div>
             
             <div class="form-group">
-                <label class="form-label">Update Images (Optional)</label>
+                <label class="form-label">
+                    Current Images
+                    <span class="image-count-badge" id="imageCount">0</span>
+                </label>
                 
-                <% if (notice.images) { %>
-                    <% 
-                        var images;
+                <% 
+                    var images = [];
+                    if (notice.images) {
                         try {
                             images = JSON.parse(notice.images);
                         } catch(e) {
                             images = [];
                         }
-                    %>
-                    <% if (images.length > 0) { %>
-                        <div class="current-images">
-                            <h5>📷 Current Images (<%= images.length %>)</h5>
-                            <div class="image-preview-grid">
-                                <% images.forEach(function(img) { %>
-                                    <div class="image-preview">
-                                        <img src="<%= img %>" alt="Current image">
-                                    </div>
-                                <% }); %>
-                            </div>
-                            <div class="text-muted small mt-2">
-                                ℹ️ Upload new images below to replace these
-                            </div>
-                        </div>
-                    <% } %>
-                <% } %>
+                    }
+                %>
                 
-                <div class="file-upload-area mt-3">
-                    <label for="images" class="file-upload-label">
+                <% if (images.length > 0) { %>
+                    <div class="current-images">
+                        <div class="image-preview-grid" id="imageGrid">
+                            <% images.forEach(function(img, index) { %>
+                                <div class="image-preview-item" data-image-path="<%= img %>" data-index="<%= index %>">
+                                    <img src="<%= img %>" alt="Image <%= index + 1 %>">
+                                    <button type="button" class="image-delete-btn" onclick="toggleDeleteImage(this, event)" title="Delete this image">
+                                        ×
+                                    </button>
+                                </div>
+                            <% }); %>
+                        </div>
+                        <div class="text-muted small mt-2">
+                            ℹ️ Click × to mark images for deletion
+                        </div>
+                    </div>
+                <% } else { %>
+                    <div class="alert alert-info">
+                        No images currently attached to this notice.
+                    </div>
+                <% } %>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Add New Images (Optional)</label>
+                <div class="file-upload-area">
+                    <label for="newImages" class="file-upload-label">
                         <div style="font-size: 3rem; margin-bottom: 0.5rem;">📷</div>
                         <div style="font-size: 1.1rem; font-weight: 500; color: #b91c1c; margin-bottom: 0.5rem;">
-                            Click to upload new images
+                            Click to add more images
                         </div>
                         <div class="file-info">
-                            Leave empty to keep existing images<br>
-                            Accepted formats: JPEG, JPG, PNG, GIF<br>
-                            Max size: 5MB per image | Maximum: 5 images
+                            Total limit: 5 images per notice<br>
+                            Accepted formats: JPEG, JPG, PNG, GIF | Max size: 5MB per image
                         </div>
                     </label>
-                    <!-- CRITICAL FIX: name="images" must match upload.array('images', 5) in app.js -->
                     <input 
                         type="file" 
-                        name="images" 
-                        id="images" 
+                        name="newImages" 
+                        id="newImages" 
                         accept="image/jpeg,image/jpg,image/png,image/gif"
                         multiple
+                        style="display: block; width: 100%; padding: 10px;"
                     >
                 </div>
                 <div id="fileNames" class="mt-2 text-muted small"></div>
             </div>
+            
+            <!-- Hidden field to store images to keep -->
+            <input type="hidden" name="keepImages" id="keepImages" value="">
             
             <div class="d-flex gap-2 justify-content-between align-items-center">
                 <a href="/my-notices" class="btn btn-outline-secondary">
@@ -288,27 +362,113 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-// Show selected file names
-document.getElementById('images').addEventListener('change', function(e) {
-    const fileNames = Array.from(e.target.files).map(file => file.name).join(', ');
-    const fileNamesDiv = document.getElementById('fileNames');
-    
-    if (fileNames) {
-        fileNamesDiv.textContent = `📎 Selected: ${fileNames}`;
-        fileNamesDiv.style.color = '#b91c1c';
-        fileNamesDiv.style.fontWeight = '500';
-    } else {
-        fileNamesDiv.textContent = '';
-    }
-});
+// @ts-nocheck
+// Parse images array - eslint-disable-next-line
+var allImagesData = <%- JSON.stringify(images) %>;
 
-// Make file upload area clickable (only if not already clicking the input)
-document.querySelector('.file-upload-area').addEventListener('click', function(e) {
-    // Don't trigger if we're already clicking the input or label
-    if (e.target.tagName !== 'INPUT') {
-        e.preventDefault();
-        document.getElementById('images').click();
+// Track which images to delete - MUST be in global scope
+var imagesToDelete = new Set();
+var totalImages = allImagesData.length;
+
+// Update image count display
+function updateImageCount() {
+    var remaining = totalImages - imagesToDelete.size;
+    document.getElementById('imageCount').textContent = remaining;
+}
+
+// Toggle delete mark on image - MUST be in global scope for onclick to work
+window.toggleDeleteImage = function(btn, event) {
+    event.preventDefault();
+    event.stopPropagation();
+    
+    console.log('Delete button clicked!'); // Debug
+    
+    var item = btn.closest('.image-preview-item');
+    var imagePath = item.getAttribute('data-image-path');
+    
+    console.log('Image path:', imagePath); // Debug
+    
+    if (item.classList.contains('marked-delete')) {
+        // Unmark for deletion
+        item.classList.remove('marked-delete');
+        imagesToDelete.delete(imagePath);
+        btn.textContent = '×';
+        btn.title = 'Delete this image';
+        btn.style.background = 'rgba(185, 28, 28, 0.9)';
+        console.log('Unmarked for deletion');
+    } else {
+        // Mark for deletion
+        item.classList.add('marked-delete');
+        imagesToDelete.add(imagePath);
+        btn.textContent = '↺';
+        btn.title = 'Undo delete';
+        btn.style.background = 'rgba(34, 139, 34, 0.9)';
+        console.log('Marked for deletion');
     }
+    
+    updateImageCount();
+    console.log('Images to delete:', Array.from(imagesToDelete));
+};
+
+// Show selected new file names
+document.addEventListener('DOMContentLoaded', function() {
+    var newImagesInput = document.getElementById('newImages');
+    if (newImagesInput) {
+        newImagesInput.addEventListener('change', function(e) {
+            var files = e.target.files;
+            var fileNamesDiv = document.getElementById('fileNames');
+            
+            if (files.length > 0) {
+                var remaining = totalImages - imagesToDelete.size;
+                var totalAfter = remaining + files.length;
+                
+                if (totalAfter > 5) {
+                    alert('⚠️ Total images cannot exceed 5. You currently have ' + remaining + ' images. You can only add ' + (5 - remaining) + ' more.');
+                    e.target.value = '';
+                    fileNamesDiv.textContent = '';
+                    return;
+                }
+                
+                var fileList = Array.from(files).map(function(file) { return file.name; }).join(', ');
+                fileNamesDiv.innerHTML = '<strong>📎 Adding ' + files.length + ' new image(s):</strong><br>' + fileList;
+                fileNamesDiv.style.color = '#b91c1c';
+            } else {
+                fileNamesDiv.textContent = '';
+            }
+        });
+    }
+    
+    // Before form submission, store which images to keep
+    var editForm = document.getElementById('editForm');
+    if (editForm) {
+        editForm.addEventListener('submit', function(e) {
+            var keepImages = allImagesData.filter(function(img) {
+                return !imagesToDelete.has(img);
+            });
+            
+            document.getElementById('keepImages').value = JSON.stringify(keepImages);
+            
+            console.log('Submitting form...');
+            console.log('Keeping images:', keepImages);
+            console.log('Deleting images:', Array.from(imagesToDelete));
+        });
+    }
+    
+    // Make file upload area clickable
+    var uploadArea = document.querySelector('.file-upload-area');
+    if (uploadArea) {
+        uploadArea.addEventListener('click', function(e) {
+            if (e.target.tagName !== 'INPUT') {
+                e.preventDefault();
+                document.getElementById('newImages').click();
+            }
+        });
+    }
+    
+    // Initialize count
+    updateImageCount();
+    
+    console.log('Edit notice page loaded. Total images:', totalImages);
 });
 </script>
 </body>
