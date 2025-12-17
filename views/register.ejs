@@ -1,28 +1,43 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <!-- Character encoding for proper text display -->
     <meta charset="UTF-8">
+    <!-- Responsive design for mobile devices -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Page title shown in browser tab -->
     <title>Register - Hororata Community Noticeboard</title>
+    <!-- Bootstrap CSS framework -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Google Fonts - Roboto -->
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <!-- Custom website styles -->
     <link rel="stylesheet" href="/public/css/styles.css">
 </head>
 <body>
 
+<!-- Navigation Bar -->
 <nav class="navbar navbar-expand-lg navbar-light bg-light shadow-sm">
     <div class="container-fluid">
+        <!-- Logo/Brand - Links to home page -->
         <a class="navbar-brand fw-bold" href="/" style="color: #b91c1c; display: flex; align-items: center; gap: 0.5rem;">
+            <!-- House emoji as logo -->
             <div style="font-size: 2rem;">🏘️</div>
+            <!-- Brand name and subtitle -->
             <div style="line-height: 1.1;">
                 <div style="font-size: 1.2rem;">HORORATA</div>
                 <div style="font-size: 0.5rem; font-weight: 400; color: #666; letter-spacing: 0.05em;">COMMUNITY NOTICEBOARD</div>
             </div>
         </a>
+        
+        <!-- Mobile menu toggle button -->
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
             <span class="navbar-toggler-icon"></span>
         </button>
+        
+        <!-- Navigation menu (collapses on mobile) -->
         <div class="collapse navbar-collapse" id="navbarNav">
+            <!-- Main navigation links (centered) -->
             <ul class="navbar-nav mx-auto">
                 <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
                 <li class="nav-item"><a class="nav-link" href="/notices">Notices</a></li>
@@ -30,6 +45,8 @@
                 <li class="nav-item"><a class="nav-link" href="/about">About</a></li>
                 <li class="nav-item"><a class="nav-link" href="/contact">Contact</a></li>
             </ul>
+            
+            <!-- Login/Register buttons (right side) -->
             <div class="d-flex gap-2">
                 <a href="/login" class="btn btn-outline-danger">Login</a>
                 <a href="/register" class="btn btn-danger">Create Account</a>
@@ -38,62 +55,90 @@
     </div>
 </nav>
 
+<!-- Registration Form Container -->
 <div class="login-container">
+    <!-- Registration box with shadow and styling -->
     <div class="login-box">
+        
+        <!-- Form header with icon and title -->
         <div class="login-header">
             <div class="login-icon">🏘️</div>
             <h2>Join Our Community</h2>
             <p>Create your Hororata account</p>
         </div>
 
+        <!-- Error message display (shown if registration fails) -->
+        <!-- EJS: <% %> = logic, <%= %> = output -->
         <% if (error) { %>
             <div class="alert alert-danger" role="alert">
                 <%= error %>
             </div>
         <% } %>
 
+        <!-- Registration Form -->
+        <!-- action="/register" = where form data is sent -->
+        <!-- method="POST" = HTTP method for sensitive data -->
         <form action="/register" method="POST" class="login-form">
+            
+            <!-- Full Name Input -->
             <div class="mb-3">
                 <label for="name" class="form-label">Full Name</label>
+                <!-- name="name" is how server receives this data as req.body.name -->
+                <!-- required = field must be filled before submission -->
                 <input type="text" class="form-control" id="name" name="name" placeholder="John Smith" required>
             </div>
 
+            <!-- Email Input -->
             <div class="mb-3">
                 <label for="email" class="form-label">Email Address</label>
+                <!-- type="email" provides automatic email format validation -->
+                <!-- Server checks for duplicate email in database -->
                 <input type="email" class="form-control" id="email" name="email" placeholder="your.email@example.com" required>
             </div>
 
+            <!-- Address Input -->
             <div class="mb-3">
                 <label for="address" class="form-label">Address</label>
+                <!-- User's residential address -->
                 <input type="text" class="form-control" id="address" name="address" placeholder="123 Main Road, Hororata" required>
                 <small class="text-muted">Your residential address in Hororata</small>
             </div>
 
+            <!-- Password Input -->
             <div class="mb-3">
                 <label for="password" class="form-label">Password</label>
+                <!-- type="password" hides characters for security -->
+                <!-- minlength="6" requires at least 6 characters -->
                 <input type="password" class="form-control" id="password" name="password" placeholder="Create a password" required minlength="6">
                 <small class="text-muted">Minimum 6 characters</small>
             </div>
 
+            <!-- Terms & Conditions Checkbox -->
             <div class="mb-3 form-check">
+                <!-- Checkbox must be checked to submit (required) -->
                 <input type="checkbox" class="form-check-input" id="terms" required>
                 <label class="form-check-label" for="terms">I agree to the Terms & Conditions</label>
             </div>
 
+            <!-- Submit Button -->
+            <!-- Sends form data to /register endpoint in app.js -->
             <button type="submit" class="btn btn-danger w-100 btn-lg mb-3">Create Account</button>
         </form>
 
+        <!-- Link to login for existing users -->
         <div class="login-footer">
             <p>Already have an account? <a href="/login" style="color: #b91c1c; font-weight: 600;">Login</a></p>
         </div>
     </div>
 </div>
 
+<!-- Footer -->
 <footer>
     <p>© 2025 Hororata Community Noticeboard. All Rights Reserved.</p>
     <p>📍 Hororata, Canterbury, New Zealand</p>
 </footer>
 
+<!-- Bootstrap JavaScript (required for navbar toggle and interactive elements) -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
