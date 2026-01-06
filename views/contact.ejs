@@ -3,22 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Contact - Hororata Community Noticeboard</title>
+    <title>Contact - Hororata</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/public/css/styles.css">
 </head>
 <body>
 
 <nav class="navbar navbar-expand-lg navbar-light bg-light shadow-sm">
     <div class="container-fluid">
-        <a class="navbar-brand fw-bold" href="/" style="color: #b91c1c; display: flex; align-items: center; gap: 0.5rem;">
-            <div style="font-size: 2rem;">🏘️</div>
-            <div style="line-height: 1.1;">
-                <div style="font-size: 1.2rem;">HORORATA</div>
-                <div style="font-size: 0.5rem; font-weight: 400; color: #666; letter-spacing: 0.05em;">COMMUNITY NOTICEBOARD</div>
-            </div>
-        </a>
+        <a class="navbar-brand fw-bold" href="/" style="color: #b91c1c;">🏘️ HORORATA</a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
             <span class="navbar-toggler-icon"></span>
         </button>
@@ -31,41 +24,26 @@
                 <li class="nav-item"><a class="nav-link" href="/contact">Contact</a></li>
             </ul>
             <div class="d-flex gap-2">
-    <% if (user) { %>
-        <!-- User is logged in -->
-        <% if (user.role === 'admin') { %>
-            <!-- Admin menu -->
-            <div class="dropdown">
-                <button class="btn btn-danger dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                    Admin Menu
-                </button>
-                <ul class="dropdown-menu">
-                    <li><a class="dropdown-item" href="/admin/dashboard">Dashboard</a></li>
-                    <li><a class="dropdown-item" href="/profile">My Profile</a></li>
-                    <li><hr class="dropdown-divider"></li>
-                    <li><a class="dropdown-item" href="/logout">Logout</a></li>
-                </ul>
+                <% if (user) { %>
+                    <div class="dropdown">
+                        <button class="btn btn-danger dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                            <%= user.role === 'admin' ? 'Admin Menu' : user.name %>
+                        </button>
+                        <ul class="dropdown-menu">
+                            <% if (user.role === 'admin') { %>
+                                <li><a class="dropdown-item" href="/admin/dashboard">Dashboard</a></li>
+                            <% } else { %>
+                                <li><a class="dropdown-item" href="/my-notices">My Notices</a></li>
+                            <% } %>
+                            <li><a class="dropdown-item" href="/profile">My Profile</a></li>
+                            <li><a class="dropdown-item" href="/logout">Logout</a></li>
+                        </ul>
+                    </div>
+                <% } else { %>
+                    <a href="/login" class="btn btn-outline-danger">Login</a>
+                    <a href="/register" class="btn btn-danger">Register</a>
+                <% } %>
             </div>
-        <% } else { %>
-            <!-- Regular user menu -->
-            <div class="dropdown">
-                <button class="btn btn-danger dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                    <%= user.name %>
-                </button>
-                <ul class="dropdown-menu">
-                    <li><a class="dropdown-item" href="/profile">My Profile</a></li>
-                    <li><a class="dropdown-item" href="/my-notices">My Notices</a></li>
-                    <li><hr class="dropdown-divider"></li>
-                    <li><a class="dropdown-item" href="/logout">Logout</a></li>
-                </ul>
-            </div>
-        <% } %>
-    <% } else { %>
-        <!-- Not logged in -->
-        <a href="/login" class="btn btn-outline-danger">Login</a>
-        <a href="/register" class="btn btn-danger">Create Account</a>
-    <% } %>
-</div>
         </div>
     </div>
 </nav>
@@ -73,113 +51,74 @@
 <div class="page-header">
     <div class="container">
         <h1>Contact Us</h1>
-        <p>We'd love to hear from you! Get in touch with any questions or feedback</p>
+        <p>Get in touch with us</p>
     </div>
 </div>
 
 <div class="section">
     <div class="row">
         <div class="col-md-6">
-            <h2 style="color: #b91c1c; margin-bottom: 1.5rem;">Get In Touch</h2>
+            <h3 style="color: #b91c1c;">Contact Information</h3>
             
-            <div class="contact-info">
-                <div class="contact-item">
-                    <h4>📍 Location</h4>
-                    <p>Hororata Community Hall<br>
-                    Main Road, Hororata 7571<br>
-                    Canterbury, New Zealand</p>
-                </div>
-                
-                <div class="contact-item">
-                    <h4>📞 Phone</h4>
-                    <p>(03) 123-4567</p>
-                </div>
-                
-                <div class="contact-item">
-                    <h4>✉️ Email</h4>
-                    <p><a href="mailto:info@hororataboard.nz" style="color: #b91c1c;">info@hororataboard.nz</a></p>
-                </div>
-                
-                <div class="contact-item">
-                    <h4>🕐 Office Hours</h4>
-                    <p>Monday - Friday: 9:00 AM - 5:00 PM<br>
-                    Saturday: 10:00 AM - 2:00 PM<br>
-                    Sunday: Closed</p>
+            <div class="card mb-3">
+                <div class="card-body">
+                    <p><strong>📍 Location</strong><br>
+                    Hororata, Canterbury, New Zealand</p>
+                    
+                    <p><strong>📞 Phone</strong><br>
+                    (03) 123-4567</p>
+                    
+                    <p><strong>✉️ Email</strong><br>
+                    <a href="mailto:info@hororataboard.nz" style="color: #b91c1c;">info@hororataboard.nz</a></p>
                 </div>
             </div>
+
+            <h5 style="color: #991b1b;">Quick Help</h5>
+            <ul>
+                <li><strong>Post a notice:</strong> Create an account and click "Post Notice"</li>
+                <li><strong>Report content:</strong> Click the report button on any notice</li>
+                <li><strong>Account issues:</strong> Email us for help</li>
+            </ul>
         </div>
         
         <div class="col-md-6">
-            <h2 style="color: #b91c1c; margin-bottom: 1.5rem;">Send Us a Message</h2>
+            <h3 style="color: #b91c1c;">Send a Message</h3>
             
-            <form class="contact-form">
+            <form>
                 <div class="mb-3">
-                    <label for="name" class="form-label">Your Name</label>
-                    <input type="text" class="form-control" id="name" placeholder="John Smith" required>
+                    <label class="form-label">Name</label>
+                    <input type="text" class="form-control" required>
                 </div>
                 
                 <div class="mb-3">
-                    <label for="email" class="form-label">Email Address</label>
-                    <input type="email" class="form-control" id="email" placeholder="john@example.com" required>
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-control" required>
                 </div>
                 
                 <div class="mb-3">
-                    <label for="phone" class="form-label">Phone Number (Optional)</label>
-                    <input type="tel" class="form-control" id="phone" placeholder="021 123 4567">
-                </div>
-                
-                <div class="mb-3">
-                    <label for="subject" class="form-label">Subject</label>
-                    <select class="form-control" id="subject" required>
-                        <option value="">Choose a topic...</option>
+                    <label class="form-label">Subject</label>
+                    <select class="form-control" required>
+                        <option value="">Select...</option>
                         <option value="general">General Inquiry</option>
                         <option value="support">Technical Support</option>
                         <option value="feedback">Feedback</option>
-                        <option value="report">Report an Issue</option>
-                        <option value="other">Other</option>
+                        <option value="report">Report Issue</option>
                     </select>
                 </div>
                 
                 <div class="mb-3">
-                    <label for="message" class="form-label">Message</label>
-                    <textarea class="form-control" id="message" rows="5" placeholder="How can we help you?" required></textarea>
+                    <label class="form-label">Message</label>
+                    <textarea class="form-control" rows="4" required></textarea>
                 </div>
                 
-                <button type="submit" class="btn btn-danger btn-lg w-100">Send Message</button>
+                <button type="submit" class="btn btn-danger w-100">Send Message</button>
             </form>
-            
-        </div>
-    </div>
-    
-    <div class="row mt-5">
-        <div class="col-12">
-            <h2 style="color: #b91c1c; margin-bottom: 1.5rem; text-align: center;">Frequently Asked Questions</h2>
-        </div>
-        <div class="col-md-6">
-            <div class="faq-item">
-                <h5>How do I post a notice?</h5>
-                <p>Create a free account, then click "Create Account" to start posting notices to the community.</p>
-            </div>
-            <div class="faq-item">
-                <h5>Is this service free?</h5>
-                <p>Yes! The Hororata Community Noticeboard is completely free for all residents.</p>
-            </div>
-        </div>
-        <div class="col-md-6">
-            <div class="faq-item">
-                <h5>Who can use this noticeboard?</h5>
-                <p>Any resident or business owner in the Hororata area is welcome to use this platform.</p>
-            </div>
-            <div class="faq-item">
-                <h5>How do I report inappropriate content?</h5>
-                <p>Please contact us immediately using the form above or email us directly.</p>
-            </div>
         </div>
     </div>
 </div>
 
 <footer>
-    <p>© 2025 Hororata Community Noticeboard. All Rights Reserved.</p>
+    <p>© 2025 Hororata Community Noticeboard</p>
     <p>📍 Hororata, Canterbury, New Zealand</p>
 </footer>
 

@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Dashboard - Hororata</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/public/css/styles.css">
 </head>
 <body>
@@ -50,80 +49,80 @@
 <div class="page-header">
     <div class="container">
         <h1>Admin Dashboard</h1>
-        <p>Welcome back, <%= user.name %>!</p>
+        <p>Welcome, <%= user.name %>!</p>
     </div>
 </div>
 
 <div class="section">
+    <!-- Stats -->
     <div class="row mb-4">
-        <div class="col-md-3">
+        <div class="col-md-6">
             <div class="card text-center">
                 <div class="card-body">
-                    <h3 style="color: #b91c1c;">5</h3>
-                    <p>Total Notices</p>
+                    <h3 style="color: #b91c1c;"><%= pendingCount %></h3>
+                    <p>Pending Notices</p>
                 </div>
             </div>
         </div>
-        <div class="col-md-3">
+        <div class="col-md-6">
             <div class="card text-center">
                 <div class="card-body">
-                    <h3 style="color: #b91c1c;">3</h3>
-                    <p>Total Events</p>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="card text-center">
-                <div class="card-body">
-                    <h3 style="color: #b91c1c;">2</h3>
-                    <p>Total Users</p>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="card text-center">
-                <div class="card-body">
-                    <h3 style="color: #b91c1c;">Today</h3>
-                    <p>Last Login</p>
+                    <h3 style="color: #b91c1c;"><%= reportCount %></h3>
+                    <p>Reported Notices</p>
                 </div>
             </div>
         </div>
     </div>
 
-    <h2 style="color: #b91c1c; margin-bottom: 1.5rem;">Manage Notices</h2>
+    <!-- Quick Actions -->
+    <h2 style="color: #b91c1c;">Quick Actions</h2>
+    <div class="list-group mb-4">
+        <a href="/admin/pending" class="list-group-item list-group-item-action">
+            📋 Review Pending Notices <span class="badge bg-warning"><%= pendingCount %></span>
+        </a>
+        <a href="/admin/reports" class="list-group-item list-group-item-action">
+            🚨 Review Reports <span class="badge bg-danger"><%= reportCount %></span>
+        </a>
+        <a href="/admin/all-notices" class="list-group-item list-group-item-action">
+            📰 View All Notices
+        </a>
+        <a href="/my-notices" class="list-group-item list-group-item-action">
+            📝 My Notices
+        </a>
+        <a href="/post-notice" class="list-group-item list-group-item-action">
+            ➕ Post New Notice
+        </a>
+        <a href="/admin/post-event" class="list-group-item list-group-item-action">
+            📅 Post Event
+        </a>
+        
+        <a href="/admin/all-events" class="list-group-item list-group-item-action">
+            🗂️ Manage Events
+        </a>
+        
+        <a href="/events" class="list-group-item list-group-item-action">
+            📆 View All Events
+        </a>
+    </div>
+
+    <!-- Alerts -->
+    <% if (pendingCount > 0) { %>
+        <div class="alert alert-warning">
+            ⚠️ <strong><%= pendingCount %> notice(s) need approval</strong>
+            <a href="/admin/pending" class="btn btn-sm btn-warning ms-2">Review Now</a>
+        </div>
+    <% } %>
     
-    <table class="table table-striped">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Title</th>
-                <th>Author</th>
-                <th>Category</th>
-                <th>Date</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            <% notices.forEach(function(notice) { %>
-                <tr>
-                    <td><%= notice.id %></td>
-                    <td><%= notice.title %></td>
-                    <td><%= notice.author %></td>
-                    <td><%= notice.category %></td>
-                    <td><%= notice.date %></td>
-                    <td>
-                        <button class="btn btn-sm btn-warning">Edit</button>
-                        <button class="btn btn-sm btn-danger">Delete</button>
-                    </td>
-                </tr>
-            <% }); %>
-        </tbody>
-    </table>
+    <% if (reportCount > 0) { %>
+        <div class="alert alert-danger">
+            🚨 <strong><%= reportCount %> report(s) need attention</strong>
+            <a href="/admin/reports" class="btn btn-sm btn-danger ms-2">Review Reports</a>
+        </div>
+    <% } %>
 </div>
 
 <footer>
-    <p>© 2025 Hororata Community Noticeboard. All Rights Reserved.</p>
-    <p>📍 Hororata, Canterbury, New Zealand</p>
+    <p>© 2025 Hororata Community Noticeboard</p>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>

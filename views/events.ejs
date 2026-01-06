@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Events - Hororata Community Noticeboard</title>
+    <title>Events - Hororata</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/public/css/styles.css">
@@ -31,44 +31,41 @@
                 <li class="nav-item"><a class="nav-link" href="/contact">Contact</a></li>
             </ul>
             <div class="d-flex gap-2">
-    <% if (user) { %>
-        <!-- User is logged in -->
-        <% if (user.role === 'admin') { %>
-            <!-- Admin menu -->
-            <div class="dropdown">
-                <button class="btn btn-danger dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                    Admin Menu
-                </button>
-                <ul class="dropdown-menu">
-                    <li><a class="dropdown-item" href="/admin/dashboard">Dashboard</a></li>
-                    <li><a class="dropdown-item" href="/profile">My Profile</a></li>
-                    <li><hr class="dropdown-divider"></li>
-                    <li><a class="dropdown-item" href="/logout">Logout</a></li>
-                </ul>
+                <% if (user) { %>
+                    <% if (user.role === 'admin') { %>
+                        <div class="dropdown">
+                            <button class="btn btn-danger dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                Admin Menu
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="/admin/dashboard">Dashboard</a></li>
+                                <li><a class="dropdown-item" href="/profile">My Profile</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="/logout">Logout</a></li>
+                            </ul>
+                        </div>
+                    <% } else { %>
+                        <div class="dropdown">
+                            <button class="btn btn-danger dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                <%= user.name %>
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="/profile">My Profile</a></li>
+                                <li><a class="dropdown-item" href="/my-notices">My Notices</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="/logout">Logout</a></li>
+                            </ul>
+                        </div>
+                    <% } %>
+                <% } else { %>
+                    <a href="/login" class="btn btn-outline-danger">Login</a>
+                    <a href="/register" class="btn btn-danger">Create Account</a>
+                <% } %>
             </div>
-        <% } else { %>
-            <!-- Regular user menu -->
-            <div class="dropdown">
-                <button class="btn btn-danger dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                    <%= user.name %>
-                </button>
-                <ul class="dropdown-menu">
-                    <li><a class="dropdown-item" href="/profile">My Profile</a></li>
-                    <li><a class="dropdown-item" href="/my-notices">My Notices</a></li>
-                    <li><hr class="dropdown-divider"></li>
-                    <li><a class="dropdown-item" href="/logout">Logout</a></li>
-                </ul>
-            </div>
-        <% } %>
-    <% } else { %>
-        <!-- Not logged in -->
-        <a href="/login" class="btn btn-outline-danger">Login</a>
-        <a href="/register" class="btn btn-danger">Create Account</a>
-    <% } %>
-</div>
         </div>
     </div>
 </nav>
+
 <div class="events-section">
     <div class="section">
         <div class="section-header">
@@ -76,22 +73,36 @@
             <p>Mark your calendars! Don't miss out on these fantastic community gatherings</p>
         </div>
 
-        <% for(var i = 0; i < events.length; i++) { %>
-            <div class="event-card">
-                <div class="event-date">
-                    <div class="day"><%= events[i].day %></div>
-                    <div class="month"><%= events[i].month %></div>
-                </div>
-                <div class="event-info">
-                    <h3><%= events[i].title %></h3>
-                    <div class="event-meta">
-                        <span>🕐 <%= events[i].time %></span>
-                        <span>📍 <%= events[i].location %></span>
-                    </div>
-                    <p class="event-description"><%= events[i].description %></p>
-                </div>
+        <% if (events.length === 0) { %>
+            <div class="alert alert-secondary">
+                No upcoming events posted yet. Check the links above for more community events!
             </div>
+        <% } else { %>
+            <% for(var i = 0; i < events.length; i++) { %>
+                <div class="event-card">
+                    <div class="event-date">
+                        <div class="day"><%= events[i].day %></div>
+                        <div class="month"><%= events[i].month %></div>
+                    </div>
+                    <div class="event-info">
+                        <h3><%= events[i].title %></h3>
+                        <div class="event-meta">
+                            <span>🕐 <%= events[i].time %></span>
+                            <span>📍 <%= events[i].location %></span>
+                            <span>👤 <%= events[i].organizer %></span>
+                        </div>
+                        <p class="event-description"><%= events[i].description %></p>
+                    </div>
+                </div>
+            <% } %>
         <% } %>
+
+        <!-- External Links -->
+        <div class="alert alert-info mt-4">
+            <strong>📅 More Events & Updates:</strong><br>
+            <a href="https://www.selwyn.govt.nz/" target="_blank" class="btn btn-sm btn-outline-primary mt-2 me-2">Selwyn District Council</a>
+            <a href="https://www.hororata.org.nz/" target="_blank" class="btn btn-sm btn-outline-primary mt-2">Hororātā Trust</a>
+        </div>
     </div>
 </div>
 
