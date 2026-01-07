@@ -131,29 +131,30 @@
     <div class="section">
         <div class="section-header">
             <h2>Upcoming Community Events</h2>
-            <p>Mark your calendars! Don't miss out on these fantastic community gatherings</p>
+            <a href="/events" class="btn btn-outline-danger">View All Events →</a>
         </div>
 
-        <% for(var i = 0; i < 2 && i < events.length; i++) { %>
-            <div class="event-card">
-                <div class="event-date">
-                    <div class="day"><%= events[i].day %></div>
-                    <div class="month"><%= events[i].month %></div>
-                </div>
-                <div class="event-info">
-                    <h3><%= events[i].title %></h3>
-                    <div class="event-meta">
-                        <span>🕐 <%= events[i].time %></span>
-                        <span>📍 <%= events[i].location %></span>
+        <% if (events.length === 0) { %>
+            <p class="text-center text-muted">No upcoming events at the moment. Check back soon!</p>
+        <% } else { %>
+            <% for(var i = 0; i < events.length; i++) { %>
+                <div class="event-card">
+                    <div class="event-date">
+                        <div class="day"><%= events[i].day %></div>
+                        <div class="month"><%= events[i].month %></div>
+                        <div style="font-size: 0.8rem; margin-top: 0.25rem;"><%= events[i].year %></div>
                     </div>
-                    <p class="event-description"><%= events[i].description %></p>
+                    <div class="event-info">
+                        <h3><%= events[i].title %></h3>
+                        <div class="event-meta">
+                            <span>🕐 <%= events[i].time %><% if (events[i].endTime) { %> - <%= events[i].endTime %><% } %></span>
+                            <span>📍 <%= events[i].location %></span>
+                        </div>
+                        <p class="event-description"><%= events[i].description %></p>
+                    </div>
                 </div>
-            </div>
+            <% } %>
         <% } %>
-
-        <div class="text-center mt-4">
-            <a href="/events" class="btn btn-success btn-lg">View All Events</a>
-        </div>
     </div>
 </div>
 

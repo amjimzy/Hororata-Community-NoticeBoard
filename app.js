@@ -96,7 +96,9 @@ function formatEvent(event) {
     var date = new Date(event.event_date);
     event.day = date.getDate();
     event.month = date.toLocaleString('default', { month: 'short' }).toUpperCase();
-    event.time = event.event_time.substring(0, 5);
+    event.year = date.getFullYear();  // Add year
+    event.time = event.event_time.substring(0, 5);  // Start time
+    event.endTime = event.event_end_time ? event.event_end_time.substring(0, 5) : null;  // End time
     return event;
 }
 
@@ -363,8 +365,8 @@ app.get('/admin/edit-event/:id', isAdmin, function (req, res) {
 
 // Admin - Edit Event - POST
 app.post('/admin/edit-event/:id', isAdmin, function (req, res) {
-    var data = [req.body.title, req.body.description, req.body.event_date, req.body.event_time, req.body.location, req.params.id];
-    db.query('UPDATE events SET title = ?, description = ?, event_date = ?, event_time = ?, location = ? WHERE id = ?', data, function(err) {
+    var data = [req.body.title, req.body.description, req.body.event_date, req.body.event_time, req.body.event_end_time || null, req.body.location, req.params.id];
+    db.query('UPDATE events SET title = ?, description = ?, event_date = ?, event_time = ?, event_end_time = ?, location = ? WHERE id = ?', data, function(err) {
         if (err) {
             db.query('SELECT * FROM events WHERE id = ?', [req.params.id], function(err, results) {
                 res.render('admin-edit-event', { event: results[0], error: 'Failed to update event.', success: null });
@@ -388,8 +390,9 @@ app.get('/admin/post-event', isAdmin, function (req, res) {
 });
 
 app.post('/admin/post-event', isAdmin, function (req, res) {
-    var data = [req.session.user.id, req.body.title, req.body.description, req.body.event_date, req.body.event_time, req.body.location, 'active'];
-    db.query('INSERT INTO events (user_id, title, description, event_date, event_time, location, status) VALUES (?, ?, ?, ?, ?, ?, ?)', data, function(err, result) {
+    var data = [req.session.user.id, req.body.title, req.body.description, req.body.event_date, req.body.event_time, req.body.event_end_time || null, req.body.location, 'active'];
+    
+    db.query('INSERT INTO events (user_id, title, description, event_date, event_time, event_end_time, location, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', data, function(err, result) {
         if (err) return res.render('admin-post-event', { error: 'Failed to post event.', success: null });
         res.render('admin-post-event', { error: null, success: 'Event posted successfully!' });
     });

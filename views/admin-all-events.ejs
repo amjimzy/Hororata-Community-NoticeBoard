@@ -62,7 +62,8 @@
                 <tr>
                     <th>Title</th>
                     <th>Date</th>
-                    <th>Time</th>
+                    <th>Start Time</th>
+                    <th>End Time</th>
                     <th>Location</th>
                     <th>Actions</th>
                 </tr>
@@ -73,6 +74,7 @@
                         <td><%= event.title %></td>
                         <td><%= event.event_date %></td>
                         <td><%= event.time %></td>
+                        <td><%= event.endTime || '-' %></td>
                         <td><%= event.location %></td>
                         <td>
                             <a href="/admin/edit-event/<%= event.id %>" class="btn btn-sm btn-warning">Edit</a>

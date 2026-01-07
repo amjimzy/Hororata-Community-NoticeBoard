@@ -66,13 +66,15 @@
     </div>
 </nav>
 
+<div class="page-header">
+    <div class="container">
+        <h1>Community Events</h1>
+        <p>What's happening in Hororata</p>
+    </div>
+</div>
+
 <div class="events-section">
     <div class="section">
-        <div class="section-header">
-            <h2>Upcoming Community Events</h2>
-            <p>Mark your calendars! Don't miss out on these fantastic community gatherings</p>
-        </div>
-
         <% if (events.length === 0) { %>
             <div class="alert alert-secondary">
                 No upcoming events posted yet. Check the links above for more community events!
@@ -83,11 +85,12 @@
                     <div class="event-date">
                         <div class="day"><%= events[i].day %></div>
                         <div class="month"><%= events[i].month %></div>
+                        <div style="font-size: 0.8rem; margin-top: 0.25rem;"><%= events[i].year %></div>
                     </div>
                     <div class="event-info">
                         <h3><%= events[i].title %></h3>
                         <div class="event-meta">
-                            <span>🕐 <%= events[i].time %></span>
+                            <span>🕐 <%= events[i].time %><% if (events[i].endTime) { %> - <%= events[i].endTime %><% } %></span>
                             <span>📍 <%= events[i].location %></span>
                             <span>👤 <%= events[i].organizer %></span>
                         </div>
@@ -104,7 +107,6 @@
             <a href="https://www.hororata.org.nz/" target="_blank" class="btn btn-sm btn-outline-primary mt-2">Hororātā Trust</a>
         </div>
     </div>
-</div>
 
 <footer>
     <p>© 2025 Hororata Community Noticeboard. All Rights Reserved.</p>
