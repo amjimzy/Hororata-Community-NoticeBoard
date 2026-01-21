@@ -1,13 +1,13 @@
 {
-  "name": "hororatanoticeboard",
+  "name": "hororacommunitytanoticeboard",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Community Notice Board Application for Hororata Residents",
+  "main": "app.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": ["Community", "Notice Board", "Notices", "Events", "Hororata"],
+  "author": "James Vincent Lana <jlan241@futureskills.co.nz>",
   "license": "ISC",
   "dependencies": {
     "body-parser": "^2.2.1",

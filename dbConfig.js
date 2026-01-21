@@ -4,7 +4,7 @@ var connection = mysql.createConnection({
     host: 'localhost',
     user: 'root',
     password: '',
-    database: 'hororatadb'
+    database: 'hororata_db'
 });
 
 connection.connect(function(err) {

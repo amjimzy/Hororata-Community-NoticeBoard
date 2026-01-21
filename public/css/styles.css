@@ -2,23 +2,23 @@
 /* Color Palette from Logo: #b91c1c (red), #991b1b (dark red), #7f1d1d (burgundy) */
 
 /* Logo Styling */
-.navbar-brand-custom {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    text-decoration: none;
+.navbar-brand-custom { /* Custom navbar brand */
+    display: flex; /* Flex container */
+    align-items: center; /* Center vertically */
+    gap: 0.5rem; /* Space between icon and text */
+    text-decoration: none; /* Remove underline */
 }
 
-.logo-icon {
-    font-size: 2rem;
-    line-height: 1;
+.logo-icon { /* Logo icon styling */
+    font-size: 2rem; /* Larger icon */
+    line-height: 1; /* Tight line height */
 }
 
-.logo-text {
-    line-height: 1.1;
+.logo-text { /* Logo text container */
+    line-height: 1.1; /* Slightly tighter line height */
 }
 
-.logo-main {
+.logo-main { /* Main logo text */
     font-size: 1.25rem;
     font-weight: 700;
     color: #b91c1c;
@@ -44,7 +44,7 @@ html, body {
 
 body {
     font-family: 'Roboto', Arial, sans-serif;
-    background-color: #fef2f2;
+    background-color: #f0f0f0;
     display: flex;
     flex-direction: column;
     min-height: 100vh;
@@ -53,7 +53,7 @@ body {
 /* Hero Section */
 .hero {
     background: url('/public/images/HororataHeroBG.jpg') center/cover no-repeat;
-    height: 600px;
+    height: 800px;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -92,7 +92,7 @@ body {
 
 /* Page Header for About/Contact */
 .page-header {
-    background: linear-gradient(135deg, #b91c1c 0%, #991b1b 100%);
+    background: linear-gradient(135deg, #171717 0%, #991b1b 100%);
     color: white;
     padding: 4rem 2rem;
     text-align: center;
@@ -251,7 +251,7 @@ body {
 .filter-tab:hover {
     border-color: #b91c1c;
     color: #b91c1c;
-    background: #fef2f2;
+    background: #f0f0f0;
 }
 
 .filter-tab.active {
@@ -530,7 +530,7 @@ body {
 
 /* Footer - Sticky at Bottom */
 footer {
-    background: #7f1d1d;
+    background: #171717;
     color: white;
     padding: 2rem;
     text-align: center;
@@ -539,7 +539,7 @@ footer {
 
 footer p {
     margin: 0.25rem 0;
-    color: #fecaca;
+    color: white;
 }
 
 /* Responsive */
@@ -573,7 +573,7 @@ footer p {
     align-items: center;
     justify-content: center;
     padding: 2rem;
-    background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+    background: linear-gradient(135deg, #f0f0f0 0%, #e0e0e0 100%);
 }
 
 .login-box {
@@ -727,7 +727,7 @@ footer p {
 
 .quick-link-card:hover {
     border-color: #b91c1c;
-    background: #fef2f2;
+    background: #f0f0f0;
     transform: translateY(-2px);
     box-shadow: 0 4px 12px rgba(185, 28, 28, 0.1);
 }

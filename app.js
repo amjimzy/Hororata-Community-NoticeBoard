@@ -10,6 +10,7 @@ var multer = require('multer');             // Handle file uploads
 var db = require('./dbConfig');             // Database connection
 var app = express();                        // Create Express app
 
+
 // Configure Express settings
 app.set('view engine', 'ejs');                          // Use EJS for HTML templates
 app.use('/public', express.static('public'));           // Serve static files (CSS, images)
@@ -20,14 +21,14 @@ app.use(express.urlencoded({ extended: true }));       // Parse form data
 // IMAGE UPLOAD CONFIGURATION
 // Configure multer to handle image uploads (up to 5 images, 5MB each)
 // ============================================
-var upload = multer({ 
-    storage: multer.diskStorage({
-        destination: function (req, file, cb) { cb(null, 'public/uploads/') },
-        filename: function (req, file, cb) { cb(null, Date.now() + '-' + file.originalname) }
+var upload = multer({  //* Image upload settings
+    storage: multer.diskStorage({ //* Store files on disk
+        destination: function (req, file, cb) { cb(null, 'public/uploads/') }, //* Save to /public/uploads/
+        filename: function (req, file, cb) { cb(null, Date.now() + '-' + file.originalname) } //* Unique filename
     }),
-    fileFilter: function (req, file, cb) {
-        var allowed = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
-        cb(null, allowed.includes(file.mimetype));
+    fileFilter: function (req, file, cb) { //* Only allow image files
+        var allowed = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif']; // Allowed MIME types
+        cb(null, allowed.includes(file.mimetype)); // Accept or reject file
     },
     limits: { fileSize: 5 * 1024 * 1024 }  // 5MB max per file
 });
@@ -37,43 +38,43 @@ var upload = multer({
 // ============================================
 
 app.use(session({
-    secret: 'hororata-secret-key-2024',
-    resave: false,
-    saveUninitialized: false,
-    cookie: { maxAge: 3600000 }
+    secret: 'hororata-secret-key-2025',
+    resave: false, // Don't save session if unmodified
+    saveUninitialized: false, // Don't create session until something stored
+    cookie: { maxAge: 3600000 } // Session expires in 1 hour
 }));
 
-app.use(function(req, res, next) {
-    res.locals.user = req.session.user || null;
-    next();
+app.use(function(req, res, next) { // Make user data available in all views
+    res.locals.user = req.session.user || null; // Current logged-in user
+    next(); // Proceed to next middleware
 });
 
-function isLoggedIn(req, res, next) {
-    req.session.user ? next() : res.redirect('/login');
+function isLoggedIn(req, res, next) { // Middleware to check if user is logged in
+    req.session.user ? next() : res.redirect('/login'); // Redirect to login if not logged in
 }
 
-function isAdmin(req, res, next) {
-    (req.session.user && req.session.user.role === 'admin') ? next() : res.send('Access denied.');
+function isAdmin(req, res, next) { // Middleware to check if user is admin
+    (req.session.user && req.session.user.role === 'admin') ? next() : res.send('Access denied.'); // Deny access if not admin
 }
 
 // ============================================
 // HELPER FUNCTIONS
 // ============================================
 
-function getTimeAgo(date) {
-    var diff = Math.floor((new Date() - new Date(date)) / 1000);
-    if (diff < 60) return 'Just now';
-    if (diff < 3600) return Math.floor(diff / 60) + ' minutes ago';
-    if (diff < 86400) return Math.floor(diff / 3600) + ' hours ago';
-    if (diff < 604800) return Math.floor(diff / 86400) + ' days ago';
-    return new Date(date).toLocaleDateString();
+function getTimeAgo(date) { // Convert timestamp to "time ago" format
+    var diff = Math.floor((new Date() - new Date(date)) / 1000); // Difference in seconds
+    if (diff < 60) return 'Just now'; // Less than a minute
+    if (diff < 3600) return Math.floor(diff / 60) + ' minutes ago'; // Less than an hour
+    if (diff < 86400) return Math.floor(diff / 3600) + ' hours ago'; // Less than a day
+    if (diff < 604800) return Math.floor(diff / 86400) + ' days ago'; // Less than a week
+    return new Date(date).toLocaleDateString(); // Else return date
 }
 
-function getImagesArray(notice) {
-    var images = [];
-    if (notice.images) {
-        try {
-            var parsed = typeof notice.images === 'string' ? JSON.parse(notice.images) : notice.images;
+function getImagesArray(notice) { // Extract images array from notice
+    var images = []; // Default empty array
+    if (notice.images) { // If images field exists
+        try { // Try to parse images
+            var parsed = typeof notice.images === 'string' ? JSON.parse(notice.images) : notice.images; // Parse JSON string if needed
             if (Array.isArray(parsed)) images = parsed.filter(function(img) { return img && img.trim(); });
         } catch(e) {}
     }
@@ -398,6 +399,66 @@ app.post('/admin/post-event', isAdmin, function (req, res) {
     });
 });
 
+// Edit Profile - GET
+app.get('/edit-profile', isLoggedIn, function (req, res) {
+    res.render('edit-profile', { error: null, success: null });
+});
+
+// Edit Profile - POST
+app.post('/edit-profile', isLoggedIn, function (req, res) {
+    var data = [req.body.name, req.body.email, req.body.address, req.session.user.id];
+    
+    db.query('UPDATE users SET name = ?, email = ?, address = ? WHERE id = ?', data, function(err) {
+        if (err) {
+            if (err.code === 'ER_DUP_ENTRY') {
+                return res.render('edit-profile', { error: 'Email already in use.', success: null });
+            }
+            return res.render('edit-profile', { error: 'Failed to update profile.', success: null });
+        }
+        
+        // Update session data
+        req.session.user.name = req.body.name;
+        req.session.user.email = req.body.email;
+        req.session.user.address = req.body.address;
+        
+        res.render('edit-profile', { error: null, success: 'Profile updated successfully!' });
+    });
+});
+
+// Change Password - GET
+app.get('/change-password', isLoggedIn, function (req, res) {
+    res.render('change-password', { error: null, success: null });
+});
+
+// Change Password - POST
+app.post('/change-password', isLoggedIn, function (req, res) {
+    // Verify current password
+    db.query('SELECT password FROM users WHERE id = ?', [req.session.user.id], function(err, results) {
+        if (err || results.length === 0) {
+            return res.render('change-password', { error: 'An error occurred.', success: null });
+        }
+        
+        if (results[0].password !== req.body.current_password) {
+            return res.render('change-password', { error: 'Current password is incorrect.', success: null });
+        }
+        
+        if (req.body.new_password !== req.body.confirm_password) {
+            return res.render('change-password', { error: 'New passwords do not match.', success: null });
+        }
+        
+        if (req.body.new_password.length < 6) {
+            return res.render('change-password', { error: 'Password must be at least 6 characters.', success: null });
+        }
+        
+        // Update password
+        db.query('UPDATE users SET password = ? WHERE id = ?', [req.body.new_password, req.session.user.id], function(err) {
+            if (err) {
+                return res.render('change-password', { error: 'Failed to update password.', success: null });
+            }
+            res.render('change-password', { error: null, success: 'Password changed successfully!' });
+        });
+    });
+});
 // ============================================
 // START SERVER
 // ============================================

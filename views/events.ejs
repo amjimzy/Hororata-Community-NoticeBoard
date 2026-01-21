@@ -1,70 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <%- include('partials/meta.ejs') %>
     <title>Events - Hororata</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/public/css/styles.css">
+    <%- include('partials/header.ejs') %>
 </head>
 <body>
 
-<nav class="navbar navbar-expand-lg navbar-light bg-light shadow-sm">
-    <div class="container-fluid">
-        <a class="navbar-brand fw-bold" href="/" style="color: #b91c1c; display: flex; align-items: center; gap: 0.5rem;">
-            <div style="font-size: 2rem;">🏘️</div>
-            <div style="line-height: 1.1;">
-                <div style="font-size: 1.2rem;">HORORATA</div>
-                <div style="font-size: 0.5rem; font-weight: 400; color: #666; letter-spacing: 0.05em;">COMMUNITY NOTICEBOARD</div>
-            </div>
-        </a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav mx-auto">
-                <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
-                <li class="nav-item"><a class="nav-link" href="/notices">Notices</a></li>
-                <li class="nav-item"><a class="nav-link" href="/events">Events</a></li>
-                <li class="nav-item"><a class="nav-link" href="/about">About</a></li>
-                <li class="nav-item"><a class="nav-link" href="/contact">Contact</a></li>
-            </ul>
-            <div class="d-flex gap-2">
-                <% if (user) { %>
-                    <% if (user.role === 'admin') { %>
-                        <div class="dropdown">
-                            <button class="btn btn-danger dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                                Admin Menu
-                            </button>
-                            <ul class="dropdown-menu">
-                                <li><a class="dropdown-item" href="/admin/dashboard">Dashboard</a></li>
-                                <li><a class="dropdown-item" href="/profile">My Profile</a></li>
-                                <li><hr class="dropdown-divider"></li>
-                                <li><a class="dropdown-item" href="/logout">Logout</a></li>
-                            </ul>
-                        </div>
-                    <% } else { %>
-                        <div class="dropdown">
-                            <button class="btn btn-danger dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                                <%= user.name %>
-                            </button>
-                            <ul class="dropdown-menu">
-                                <li><a class="dropdown-item" href="/profile">My Profile</a></li>
-                                <li><a class="dropdown-item" href="/my-notices">My Notices</a></li>
-                                <li><hr class="dropdown-divider"></li>
-                                <li><a class="dropdown-item" href="/logout">Logout</a></li>
-                            </ul>
-                        </div>
-                    <% } %>
-                <% } else { %>
-                    <a href="/login" class="btn btn-outline-danger">Login</a>
-                    <a href="/register" class="btn btn-danger">Create Account</a>
-                <% } %>
-            </div>
-        </div>
-    </div>
-</nav>
+<%- include('partials/navbar.ejs') %>
 
 <div class="page-header">
     <div class="container">
@@ -72,14 +15,18 @@
         <p>What's happening in Hororata</p>
     </div>
 </div>
-
-<div class="events-section">
-    <div class="section">
-        <% if (events.length === 0) { %>
+<!-- Events Section -->
+<div class="section">
+    <!--This checks if events array is empty or not-->
+    <% if (events.length === 0) { %>
+            <!--alert alert-secondary creates gray info box-->
             <div class="alert alert-secondary">
+                <!--Show message when no events are posted yet-->
                 No upcoming events posted yet. Check the links above for more community events!
             </div>
+            <!--If there are events, loop through and display each event-->
         <% } else { %>
+        
             <% for(var i = 0; i < events.length; i++) { %>
                 <div class="event-card">
                     <div class="event-date">
@@ -88,6 +35,7 @@
                         <div style="font-size: 0.8rem; margin-top: 0.25rem;"><%= events[i].year %></div>
                     </div>
                     <div class="event-info">
+                        <!-- Event name from database-->
                         <h3><%= events[i].title %></h3>
                         <div class="event-meta">
                             <span>🕐 <%= events[i].time %><% if (events[i].endTime) { %> - <%= events[i].endTime %><% } %></span>
@@ -109,8 +57,7 @@
     </div>
 
 <footer>
-    <p>© 2025 Hororata Community Noticeboard. All Rights Reserved.</p>
-    <p>📍 Hororata, Canterbury, New Zealand</p>
+    <%- include('partials/footer.ejs') %>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
