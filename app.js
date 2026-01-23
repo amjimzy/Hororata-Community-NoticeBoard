@@ -156,6 +156,15 @@ app.get('/events', function (req, res) {
 app.get('/about', function (req, res) { res.render('about'); });
 app.get('/contact', function (req, res) { res.render('contact'); });
 
+app.get('/404', function (req, res) { 
+    res.status(404).render('404');
+});
+
+// Forgot Password - Redirects to 404
+app.get('/forgot-password', function (req, res) {
+    res.status(404).render('404');
+});
+
 // ============================================
 // AUTHENTICATION ROUTES
 // ============================================
@@ -276,6 +285,67 @@ app.post('/report-notice/:id', isLoggedIn, function (req, res) {
     });
 });
 
+// Edit Profile - GET
+app.get('/edit-profile', isLoggedIn, function (req, res) {
+    res.render('edit-profile', { error: null, success: null });
+});
+
+// Edit Profile - POST
+app.post('/edit-profile', isLoggedIn, function (req, res) {
+    var data = [req.body.name, req.body.email, req.body.address, req.session.user.id];
+    
+    db.query('UPDATE users SET name = ?, email = ?, address = ? WHERE id = ?', data, function(err) {
+        if (err) {
+            if (err.code === 'ER_DUP_ENTRY') {
+                return res.render('edit-profile', { error: 'Email already in use.', success: null });
+            }
+            return res.render('edit-profile', { error: 'Failed to update profile.', success: null });
+        }
+        
+        // Update session data
+        req.session.user.name = req.body.name;
+        req.session.user.email = req.body.email;
+        req.session.user.address = req.body.address;
+        
+        res.render('edit-profile', { error: null, success: 'Profile updated successfully!' });
+    });
+});
+
+// Change Password - GET
+app.get('/change-password', isLoggedIn, function (req, res) {
+    res.render('change-password', { error: null, success: null });
+});
+
+// Change Password - POST
+app.post('/change-password', isLoggedIn, function (req, res) {
+    // Verify current password
+    db.query('SELECT password FROM users WHERE id = ?', [req.session.user.id], function(err, results) {
+        if (err || results.length === 0) {
+            return res.render('change-password', { error: 'An error occurred.', success: null });
+        }
+        
+        if (results[0].password !== req.body.current_password) {
+            return res.render('change-password', { error: 'Current password is incorrect.', success: null });
+        }
+        
+        if (req.body.new_password !== req.body.confirm_password) {
+            return res.render('change-password', { error: 'New passwords do not match.', success: null });
+        }
+        
+        if (req.body.new_password.length < 6) {
+            return res.render('change-password', { error: 'Password must be at least 6 characters.', success: null });
+        }
+        
+        // Update password
+        db.query('UPDATE users SET password = ? WHERE id = ?', [req.body.new_password, req.session.user.id], function(err) {
+            if (err) {
+                return res.render('change-password', { error: 'Failed to update password.', success: null });
+            }
+            res.render('change-password', { error: null, success: 'Password changed successfully!' });
+        });
+    });
+});
+
 // ============================================
 // ADMIN ROUTES (Admin only)
 // ============================================
@@ -385,6 +455,7 @@ app.post('/admin/delete-event/:id', isAdmin, function (req, res) {
         res.redirect('/admin/all-events');
     });
 });
+
 // Admin - Post Event
 app.get('/admin/post-event', isAdmin, function (req, res) {
     res.render('admin-post-event', { error: null, success: null });
@@ -399,66 +470,13 @@ app.post('/admin/post-event', isAdmin, function (req, res) {
     });
 });
 
-// Edit Profile - GET
-app.get('/edit-profile', isLoggedIn, function (req, res) {
-    res.render('edit-profile', { error: null, success: null });
+// ============================================
+// 404 CATCH-ALL HANDLER (must be last route)
+// ============================================
+app.use(function (req, res) {
+    res.status(404).render('404');
 });
 
-// Edit Profile - POST
-app.post('/edit-profile', isLoggedIn, function (req, res) {
-    var data = [req.body.name, req.body.email, req.body.address, req.session.user.id];
-    
-    db.query('UPDATE users SET name = ?, email = ?, address = ? WHERE id = ?', data, function(err) {
-        if (err) {
-            if (err.code === 'ER_DUP_ENTRY') {
-                return res.render('edit-profile', { error: 'Email already in use.', success: null });
-            }
-            return res.render('edit-profile', { error: 'Failed to update profile.', success: null });
-        }
-        
-        // Update session data
-        req.session.user.name = req.body.name;
-        req.session.user.email = req.body.email;
-        req.session.user.address = req.body.address;
-        
-        res.render('edit-profile', { error: null, success: 'Profile updated successfully!' });
-    });
-});
-
-// Change Password - GET
-app.get('/change-password', isLoggedIn, function (req, res) {
-    res.render('change-password', { error: null, success: null });
-});
-
-// Change Password - POST
-app.post('/change-password', isLoggedIn, function (req, res) {
-    // Verify current password
-    db.query('SELECT password FROM users WHERE id = ?', [req.session.user.id], function(err, results) {
-        if (err || results.length === 0) {
-            return res.render('change-password', { error: 'An error occurred.', success: null });
-        }
-        
-        if (results[0].password !== req.body.current_password) {
-            return res.render('change-password', { error: 'Current password is incorrect.', success: null });
-        }
-        
-        if (req.body.new_password !== req.body.confirm_password) {
-            return res.render('change-password', { error: 'New passwords do not match.', success: null });
-        }
-        
-        if (req.body.new_password.length < 6) {
-            return res.render('change-password', { error: 'Password must be at least 6 characters.', success: null });
-        }
-        
-        // Update password
-        db.query('UPDATE users SET password = ? WHERE id = ?', [req.body.new_password, req.session.user.id], function(err) {
-            if (err) {
-                return res.render('change-password', { error: 'Failed to update password.', success: null });
-            }
-            res.render('change-password', { error: null, success: 'Password changed successfully!' });
-        });
-    });
-});
 // ============================================
 // START SERVER
 // ============================================
