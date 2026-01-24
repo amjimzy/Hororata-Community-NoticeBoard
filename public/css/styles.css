@@ -1,41 +1,7 @@
 /* Hororata Community Noticeboard Styles */
-/* Color Palette from Logo: #b91c1c (red), #991b1b (dark red), #7f1d1d (burgundy) */
+/* Color Palette: #b91c1c (red), #991b1b (dark red), #7f1d1d (burgundy) */
 
-/* Logo Styling */
-.navbar-brand-custom { /* Custom navbar brand */
-    display: flex; /* Flex container */
-    align-items: center; /* Center vertically */
-    gap: 0.5rem; /* Space between icon and text */
-    text-decoration: none; /* Remove underline */
-}
-
-.logo-icon { /* Logo icon styling */
-    font-size: 2rem; /* Larger icon */
-    line-height: 1; /* Tight line height */
-}
-
-.logo-text { /* Logo text container */
-    line-height: 1.1; /* Slightly tighter line height */
-}
-
-.logo-main { /* Main logo text */
-    font-size: 1.25rem;
-    font-weight: 700;
-    color: #ffffff;
-}
-
-.logo-subtitle {
-    font-size: 0.5rem;
-    font-weight: 400;
-    color: #666666;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-}
-
-.navbar-brand-custom:hover .logo-main {
-    color: #991b1b;
-}
-
+/* ===== GLOBAL STYLES ===== */
 html, body {
     height: 100%;
     margin: 0;
@@ -50,22 +16,61 @@ body {
     min-height: 100vh;
 }
 
-/* Hero Section */
+/* ===== LOGO & NAVBAR ===== */
+.navbar-brand-custom {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-decoration: none;
+    color: #b91c1c;
+}
+
+.logo-image {
+    height: 50px;
+    width: auto;
+    transition: transform 0.3s ease;
+}
+
+.logo-image:hover {
+    transform: scale(1.05);
+}
+
+.logo-text {
+    line-height: 1.1;
+}
+
+.logo-main {
+    font-size: 1.2rem;
+    font-weight: 900;
+    letter-spacing: 0.17em;
+    color: #b91c1c;
+}
+
+.logo-subtitle {
+    font-size: 0.5rem;
+    font-weight: 500;
+    color: #ffffff;
+    letter-spacing: 0.15em;
+}
+
+.navbar-brand-custom:hover .logo-main {
+    color: #991b1b;
+}
+
+/* ===== HERO SECTION ===== */
 .hero {
     background: linear-gradient(135deg, rgba(23, 23, 23, 0.7) 35%, rgba(153, 27, 27, 0.7) 95%),
                 url('/public/images/HororataHeroBG.jpg') center/cover no-repeat;
-    height: 100%;
+    min-height: 400px;
     background-attachment: fixed;
-    background-position: top;
-    background-repeat: no-repeat;
-    background-size: top;
+    background-position: center;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
     text-align: center;
     color: white;
-    padding: 2rem;
+    padding: 4rem 2rem;
 }
 
 .hero h1 {
@@ -80,23 +85,8 @@ body {
     margin-bottom: 2rem;
     text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
 }
-/* Responsive Hero Section */
-/* Mobile (phones) */
-@media (max-width: 480px) { }
 
-/* Tablets (portrait) */
-@media (max-width: 768px) { }
-
-/* Tablets (landscape) and small laptops */
-@media (max-width: 1024px) { }
-
-/* Desktops */
-@media (max-width: 1200px) { }
-
-/* Large desktops */
-@media (min-width: 1280px) { }
-
-/* Page Header for About/Contact */
+/* ===== PAGE HEADER ===== */
 .page-header {
     background: linear-gradient(135deg, #171717 0%, #991b1b 100%);
     color: white;
@@ -116,7 +106,7 @@ body {
     opacity: 0.95;
 }
 
-/* Sections */
+/* ===== SECTIONS ===== */
 .section {
     max-width: 1200px;
     margin: 3rem auto;
@@ -139,7 +129,7 @@ body {
     color: #666;
 }
 
-/* Info Box - About Page */
+/* ===== INFO BOX (About Page) ===== */
 .info-box {
     background: white;
     border-left: 4px solid #b91c1c;
@@ -182,7 +172,7 @@ body {
     font-size: 1.2rem;
 }
 
-/* Contact Page */
+/* ===== CONTACT PAGE ===== */
 .contact-info {
     background: white;
     padding: 2rem;
@@ -233,7 +223,7 @@ body {
     margin-bottom: 0.75rem;
 }
 
-/* Filter Tabs */
+/* ===== FILTER TABS ===== */
 .filter-tabs {
     display: flex;
     gap: 1rem;
@@ -241,12 +231,11 @@ body {
     margin-bottom: 2rem;
     flex-wrap: wrap;
 }
-/* Individual Filter Tab: ALL, JOBS, SERVICES, etc. */
+
 .filter-tab {
     padding: 0.5rem 1.5rem;
     border: 1.5px solid #808080;
     border-radius: 20px;
-    /* background: white; */
     cursor: pointer;
     transition: all 0.3s;
     font-size: 0.95rem;
@@ -266,47 +255,89 @@ body {
     border-color: #b91c1c;
 }
 
-/* Notice Cards */
+/* ===== NOTICE CARDS ===== */
 .notices-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    grid-template-columns: repeat(3, 1fr);
     gap: 2rem;
 }
 
 .notice-card {
     background: white;
-    border-radius: 10px;
+    border-radius: 8px;
     overflow: hidden;
     box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-    transition: transform 0.3s, box-shadow 0.3s;
+    transition: transform 0.2s, box-shadow 0.2s;
     border-top: 4px solid #b91c1c;
     cursor: pointer;
     position: relative;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
 }
 
 .notice-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 8px 20px rgba(185, 28, 28, 0.2);
+    transform: translateY(-4px);
+    box-shadow: 0 8px 16px rgba(0,0,0,0.15);
 }
 
 .notice-content {
-    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
 }
 
-/* Notice card image preview */
+.notice-body {
+    padding: 1rem;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+}
+
 .notice-image-preview {
     width: 100%;
     height: 200px;
     object-fit: cover;
     cursor: pointer;
     transition: transform 0.3s ease;
+    border-radius: 8px 8px 0 0;
+    background: #f0f0f0;
 }
 
 .notice-image-preview:hover {
     transform: scale(1.02);
 }
 
-/* FIXED: Consistent Badge Styling Across ALL Pages */
+.notice-image-container {
+    position: relative;
+    width: 100%;
+    height: 200px;
+    background: #f0f0f0;
+}
+
+.no-image-placeholder {
+    width: 100%;
+    height: 200px;
+    background: linear-gradient(135deg, #f5f5f5 0%, #e0e0e0 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px 8px 0 0;
+}
+
+.image-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: rgba(0, 0, 0, 0.75);
+    color: white;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    z-index: 5;
+}
+
 .notice-badge,
 .detail-badge {
     display: inline-block;
@@ -316,11 +347,8 @@ body {
     font-weight: 600;
     margin-bottom: 0.5rem;
     white-space: nowrap;
-    width: auto;
-    max-width: fit-content;
 }
 
-/* Badge Colors - Red Palette for Jobs, Services, Lost & Found, Garage Sales, For Sale */
 .badge-jobs {
     background: #c45161;
     color: #ffffff;
@@ -358,12 +386,15 @@ body {
     font-size: 1.2rem;
     margin-bottom: 0.5rem;
     color: #333;
+    line-height: 1.3;
+    font-weight: 600;
 }
 
 .notice-description {
     color: #666;
     margin-bottom: 1rem;
     font-size: 0.95rem;
+    line-height: 1.5;
 }
 
 .notice-footer {
@@ -371,9 +402,8 @@ body {
     justify-content: space-between;
     align-items: center;
     padding-top: 1rem;
-    border-top: 1px solid #808080;
-    position: relative;
-    z-index: 2;
+    border-top: 1px solid #e0e0e0;
+    margin-top: auto;
 }
 
 .notice-footer a,
@@ -395,6 +425,7 @@ body {
     color: #b91c1c;
     text-decoration: none;
     font-weight: 600;
+    font-size: 0.9rem;
 }
 
 .read-more:hover {
@@ -402,7 +433,7 @@ body {
     color: #991b1b;
 }
 
-/* Notice Detail Page */
+/* ===== NOTICE DETAIL PAGE ===== */
 .detail-image {
     width: 100%;
     max-height: 500px;
@@ -438,7 +469,7 @@ body {
     white-space: pre-wrap;
 }
 
-/* Bootstrap Button Overrides */
+/* ===== BUTTONS ===== */
 .btn-danger,
 .btn-success {
     background-color: #b91c1c !important;
@@ -467,12 +498,30 @@ body {
     color: white !important;
 }
 
-/* Remove underline from button links */
 a.btn {
     text-decoration: none !important;
 }
 
-/* Events */
+.text-center.mt-4 {
+    text-align: center;
+    margin-top: 2.5rem;
+    padding: 1rem 0;
+}
+
+.btn-success.btn-lg {
+    padding: 0.75rem 2.5rem;
+    font-size: 1.1rem;
+    border-radius: 30px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-success.btn-lg:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(185, 28, 28, 0.3);
+}
+
+/* ===== EVENTS ===== */
 .events-section {
     background: #e0e0e0;
     padding: 3rem 2rem;
@@ -488,8 +537,8 @@ a.btn {
     gap: 2rem;
     box-shadow: 0 2px 8px rgba(0,0,0,0.1);
     border-left: 4px solid #b91c1c;
-    width: 80%; /* 90% of parent container */
-    margin-left: auto; /* Centers the card */
+    width: 80%;
+    margin-left: auto;
     margin-right: auto;
 }
 
@@ -529,7 +578,7 @@ a.btn {
     color: #666;
 }
 
-/* Footer - Sticky at Bottom */
+/* ===== FOOTER ===== */
 footer {
     background: #171717;
     color: white;
@@ -543,31 +592,7 @@ footer p {
     color: white;
 }
 
-/* Responsive */
-@media (max-width: 768px) {
-    .hero h1, .page-header h1 {
-        font-size: 1.8rem;
-    }
-    
-    .notices-grid {
-        grid-template-columns: 1fr;
-    }
-    
-    .event-card {
-        flex-direction: column;
-    }
-
-    .filter-tabs {
-        gap: 0.5rem;
-    }
-
-    .filter-tab {
-        padding: 0.4rem 1rem;
-        font-size: 0.85rem;
-    }
-}
-
-/* Login Page Styles */
+/* ===== LOGIN PAGE ===== */
 .login-container {
     min-height: 100vh;
     display: flex;
@@ -592,6 +617,17 @@ footer p {
     margin-bottom: 1.25rem;
 }
 
+.login-logo {
+    height: 80px;
+    width: auto;
+    margin-bottom: 1rem;
+    transition: transform 0.3s ease;
+}
+
+.login-logo:hover {
+    transform: scale(1.05);
+}
+
 .login-icon {
     font-size: 2.5rem;
     margin-bottom: 0.5rem;
@@ -610,7 +646,6 @@ footer p {
     margin-bottom: 0;
 }
 
-/* Form styling */
 .login-form .form-label {
     font-weight: 500;
     color: #333;
@@ -640,7 +675,6 @@ footer p {
     font-size: 0.875rem;
 }
 
-/* Checkbox styling */
 .login-form .form-check {
     margin-bottom: 1rem;
 }
@@ -654,7 +688,6 @@ footer p {
     font-size: 0.875rem;
 }
 
-/* Button styling */
 .login-form .btn-danger {
     padding: 0.625rem;
     font-weight: 600;
@@ -671,7 +704,6 @@ footer p {
     box-shadow: 0 5px 15px rgba(185, 28, 28, 0.3);
 }
 
-/* Alert styling */
 .alert {
     padding: 0.625rem 0.875rem;
     margin-bottom: 1rem;
@@ -685,7 +717,6 @@ footer p {
     color: #b91c1c;
 }
 
-/* Divider */
 .login-divider {
     text-align: center;
     margin: 1.25rem 0;
@@ -710,7 +741,6 @@ footer p {
     font-size: 0.85rem;
 }
 
-/* Footer */
 .login-footer {
     text-align: center;
     margin-top: 1rem;
@@ -735,7 +765,65 @@ footer p {
     text-decoration: underline;
 }
 
-/* Utility classes */
+/* ===== PROFILE PAGE ===== */
+.profile-card-large {
+    box-shadow: 0 4px 20px rgba(185, 28, 28, 0.15);
+    border-radius: 15px;
+    border-top: 5px solid #b91c1c;
+}
+
+.profile-info-item {
+    padding: 1.5rem 0;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.profile-info-item:last-of-type {
+    border-bottom: none;
+}
+
+.profile-label {
+    font-weight: 600;
+    color: #666;
+    font-size: 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.profile-value {
+    font-size: 1.2rem;
+    color: #333;
+    margin: 0;
+}
+
+.quick-link-card {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.5rem;
+    background: white;
+    border-radius: 10px;
+    border: 1.5px solid #e0e0e0;
+    text-decoration: none;
+    color: #333;
+    transition: all 0.3s;
+}
+
+.quick-link-card:hover {
+    border-color: #b91c1c;
+    background: #f0f0f0;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(185, 28, 28, 0.1);
+}
+
+.quick-link-icon {
+    font-size: 2rem;
+}
+
+.quick-link-text {
+    font-weight: 500;
+    font-size: 1.1rem;
+}
+
+/* ===== UTILITY CLASSES ===== */
 .mb-3 {
     margin-bottom: 0.75rem;
 }
@@ -750,33 +838,16 @@ footer p {
 
 .text-center {
     text-align: center;
-    margin-top: 0.75rem;
 }
 
-/* Responsive Design */
-
-/* Laptops */
-@media screen and (min-width: 1200px) and (max-height: 900px) {
-    .login-box {
-        padding: 1.25rem;
-        max-width: 400px;
+/* ===== RESPONSIVE DESIGN ===== */
+/* Tablets */
+@media (max-width: 1024px) {
+    .notices-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.5rem;
     }
     
-    .login-icon {
-        font-size: 2.25rem;
-    }
-    
-    .login-header {
-        margin-bottom: 1rem;
-    }
-    
-    .mb-3 {
-        margin-bottom: 0.6rem;
-    }
-}
-
-/* Tablets (landscape) */
-@media screen and (max-width: 1024px) {
     .login-container {
         padding: 1.5rem;
     }
@@ -786,10 +857,28 @@ footer p {
     }
 }
 
-/* Tablets (portrait) */
-@media screen and (max-width: 768px) {
-    .login-container {
-        padding: 1.5rem;
+/* Mobile */
+@media (max-width: 768px) {
+    .hero h1, 
+    .page-header h1 {
+        font-size: 1.8rem;
+    }
+    
+    .notices-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .event-card {
+        flex-direction: column;
+    }
+
+    .filter-tabs {
+        gap: 0.5rem;
+    }
+
+    .filter-tab {
+        padding: 0.4rem 1rem;
+        font-size: 0.85rem;
     }
     
     .login-box {
@@ -806,179 +895,14 @@ footer p {
     }
 }
 
-/* Mobile phones */
-@media screen and (max-width: 600px) {
+/* Small Mobile */
+@media (max-width: 600px) {
     .login-container {
         padding: 1rem;
-    }
-    
-    .login-box {
-        padding: 1.5rem 1.25rem;
-        border-radius: 10px;
-        max-width: 100%;
-    }
-    
-    .login-icon {
-        font-size: 2.75rem;
-    }
-    
-    .login-header {
-        margin-bottom: 1.25rem;
-    }
-    
-    .login-header h2 {
-        font-size: 1.375rem;
-    }
-    
-    .login-header p {
-        font-size: 0.8125rem;
-    }
-    
-    .login-form .form-control {
-        font-size: 16px; /* Prevents iOS auto-zoom */
-    }
-}
-
-/* Small phones */
-@media screen and (max-width: 400px) {
-    .login-box {
-        padding: 1.25rem 1rem;
-    }
-    
-    .login-icon {
-        font-size: 2.25rem;
-    }
-    
-    .login-header h2 {
-        font-size: 1.25rem;
-    }
-}
-
-/* Alert styling */
-.alert {
-    padding: 0.875rem 1rem;
-    margin-bottom: 1.5rem;
-    border-radius: 8px;
-}
-
-.alert-danger {
-    background-color: #fee;
-    border: 1px solid #fcc;
-    color: #b91c1c;
-}
-
-/* Divider */
-.login-divider {
-    text-align: center;
-    margin: 1.75rem 0;
-    position: relative;
-}
-
-.login-divider::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 50%;
-    width: 100%;
-    height: 1px;
-    background: #e0e0e0;
-}
-
-.login-divider span {
-    background: white;
-    padding: 0 1rem;
-    position: relative;
-    color: #999;
-    font-size: 0.9rem;
-}
-
-/* Footer */
-.login-footer {
-    text-align: center;
-    margin-top: 1.5rem;
-}
-
-.login-footer p {
-    margin: 0;
-    color: #666;
-    font-size: 0.95rem;
-}
-
-.login-footer a,
-.text-center a {
-    color: #b91c1c;
-    text-decoration: none;
-    transition: color 0.3s;
-}
-
-.login-footer a:hover,
-.text-center a:hover {
-    color: #991b1b;
-    text-decoration: underline;
-}
-
-/* Utility classes */
-.mb-3 {
-    margin-bottom: 1rem;
-}
-
-.w-100 {
-    width: 100%;
-}
-
-.btn-lg {
-    font-size: 1.125rem;
-}
-
-.text-center {
-    text-align: center;
-}
-
-/* Responsive Design */
-
-/* Tablets (landscape) */
-@media screen and (max-width: 1024px) {
-    .login-container {
-        padding: 1.5rem;
-    }
-    
-    .login-box {
-        padding: 2rem;
-    }
-}
-
-/* Tablets (portrait) */
-@media screen and (max-width: 768px) {
-    .login-container {
-        padding: 1.5rem;
-        min-height: calc(100vh - 150px);
-    }
-    
-    .login-box {
-        padding: 2rem 1.75rem;
-        max-width: 500px;
-    }
-    
-    .login-header h2 {
-        font-size: 1.625rem;
-    }
-    
-    .login-icon {
-        font-size: 3rem;
-    }
-}
-
-/* Mobile phones */
-@media screen and (max-width: 600px) {
-    .login-container {
-        padding: 1rem;
-        min-height: 100vh;
     }
     
     .login-box {
         padding: 1.75rem 1.25rem;
-        border-radius: 12px;
-        box-shadow: 0 5px 20px rgba(185, 28, 28, 0.1);
         max-width: 100%;
     }
     
@@ -1022,8 +946,7 @@ footer p {
     }
 }
 
-/* Small phones */
-@media screen and (max-width: 400px) {
+@media (max-width: 400px) {
     .login-container {
         padding: 0.75rem;
     }
@@ -1055,61 +978,22 @@ footer p {
     }
 }
 
-/* Profile Page - Larger Card */
-.profile-card-large {
-    box-shadow: 0 4px 20px rgba(185, 28, 28, 0.15);
-    border-radius: 15px;
-    border-top: 5px solid #b91c1c;
-}
-
-.profile-info-item {
-    padding: 1.5rem 0;
-    border-bottom: 1px solid #e0e0e0;
-}
-
-.profile-info-item:last-of-type {
-    border-bottom: none;
-}
-
-.profile-label {
-    font-weight: 600;
-    color: #666;
-    font-size: 1rem;
-    margin-bottom: 0.5rem;
-}
-
-.profile-value {
-    font-size: 1.2rem;
-    color: #333;
-    margin: 0;
-}
-
-/* Quick Link Cards */
-.quick-link-card {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    padding: 1.5rem;
-    background: white;
-    border-radius: 10px;
-    border: 1.5px solid #e0e0e0;
-    text-decoration: none;
-    color: #333;
-    transition: all 0.3s;
-}
-
-.quick-link-card:hover {
-    border-color: #b91c1c;
-    background: #f0f0f0;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(185, 28, 28, 0.1);
-}
-
-.quick-link-icon {
-    font-size: 2rem;
-}
-
-.quick-link-text {
-    font-weight: 500;
-    font-size: 1.1rem;
+/* Laptops with short screens */
+@media screen and (min-width: 1200px) and (max-height: 900px) {
+    .login-box {
+        padding: 1.25rem;
+        max-width: 400px;
+    }
+    
+    .login-icon {
+        font-size: 2.25rem;
+    }
+    
+    .login-header {
+        margin-bottom: 1rem;
+    }
+    
+    .mb-3 {
+        margin-bottom: 0.6rem;
+    }
 }

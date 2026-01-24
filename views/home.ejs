@@ -30,17 +30,51 @@
     </div>
 
     <div class="notices-grid" id="noticesGrid">
-        <% for(var i = 0; i < 6 && i < notices.length; i++) { %>
-            <div class="notice-card" data-category="<%= notices[i].category %>" onclick="window.location.href='/notice/<%= notices[i].id %>'">
-                <div class="notice-content">
+    <% for(var i = 0; i < 6 && i < notices.length; i++) { 
+        var images = [];
+        if (notices[i].images) {
+            try {
+                images = typeof notices[i].images === 'string' ? JSON.parse(notices[i].images) : notices[i].images;
+                if (Array.isArray(images)) {
+                    images = images.filter(function(img) { return img && img.trim(); });
+                } else {
+                    images = [];
+                }
+            } catch(e) {
+                images = [];
+            }
+        }
+        if (images.length === 0 && notices[i].image) {
+            images = [notices[i].image];
+        }
+        var firstImage = images.length > 0 ? images[0] : null;
+    %>
+        <div class="notice-card" data-category="<%= notices[i].category %>" onclick="window.location.href='/notice/<%= notices[i].id %>'">
+            <div class="notice-content">
+                <!-- Image Preview -->
+                <% if (firstImage) { %>
+                    <div class="notice-image-container">
+                        <img src="<%= firstImage %>" 
+                             alt="<%= notices[i].title %>" 
+                             class="notice-image-preview"
+                             onerror="this.style.display='none'; this.parentElement.querySelector('.no-image-placeholder').style.display='flex';">
+                        <div class="no-image-placeholder" style="display: none;">
+                            <span style="color: #999; font-size: 3rem;">📷</span>
+                        </div>
+                        <% if (images.length > 1) { %>
+                            <span class="image-badge">📸 <%= images.length %></span>
+                        <% } %>
+                    </div>
+                <% } else { %>
+                    <div class="no-image-placeholder">
+                        <span style="color: #999; font-size: 3rem;">📷</span>
+                    </div>
+                <% } %>
+                
+                <div class="notice-body">
                     <span class="notice-badge badge-<%= notices[i].category %>">
                         <%= notices[i].badge %>
                     </span>
-                    
-                    <!-- Image Preview -->
-                    <% if (notices[i].image) { %>
-                        <img src="<%= notices[i].image %>" alt="<%= notices[i].title %>" class="notice-image-preview">
-                    <% } %>
                     
                     <div class="notice-meta">
                         <span>📅 <%= notices[i].date %></span>
@@ -48,12 +82,11 @@
                     </div>
                     <h3 class="notice-title"><%= notices[i].title %></h3>
                     
-                    <!-- Truncated description -->
                     <p class="notice-description">
-                        <%= notices[i].description.length > 100 ? notices[i].description.substring(0, 100) + '...' : notices[i].description %>
+                        <%= notices[i].description.length > 120 ? notices[i].description.substring(0, 120) + '...' : notices[i].description %>
                     </p>
                     
-                    <div class="notice-footer">
+                    <div class="notice-footer" style="margin-top: auto;">
                         <div class="author">
                             <span>👤 <%= notices[i].author %></span>
                         </div>
@@ -61,8 +94,9 @@
                     </div>
                 </div>
             </div>
-        <% } %>
-    </div>
+        </div>
+    <% } %>
+</div>
 
     <div class="text-center mt-4">
         <a href="/notices" class="btn btn-success btn-lg">View All Notices</a>
