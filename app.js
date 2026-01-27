@@ -7,6 +7,7 @@
 var express = require('express');           // Web framework
 var session = require('express-session');   // Session management for login
 var multer = require('multer');             // Handle file uploads
+var bcrypt = require('bcrypt');             // Password hashing for security
 var db = require('./dbConfig');             // Database connection
 var app = express();                        // Create Express app
 
@@ -175,12 +176,31 @@ app.get('/login', function (req, res) {
 
 app.post('/login', function (req, res) {
     db.query('SELECT * FROM users WHERE email = ?', [req.body.email], function(err, results) {
-        if (err || results.length === 0 || results[0].password !== req.body.password) {
+        if (err || results.length === 0) {
             return res.render('login', { error: 'Invalid email or password' });
         }
+        
         var user = results[0];
-        req.session.user = { id: user.id, name: user.name, email: user.email, address: user.address, role: user.role };
-        res.redirect(user.role === 'admin' ? '/admin/dashboard' : '/');
+        
+        // Check if password starts with $2b$ (bcrypt hash) or is plain text
+        if (user.password.startsWith('$2b$')) {
+            // Password is hashed - use bcrypt to compare
+            bcrypt.compare(req.body.password, user.password, function(err, isMatch) {
+                if (err || !isMatch) {
+                    return res.render('login', { error: 'Invalid email or password' });
+                }
+                // Password matches - create session
+                req.session.user = { id: user.id, name: user.name, email: user.email, address: user.address, role: user.role };
+                res.redirect(user.role === 'admin' ? '/admin/dashboard' : '/');
+            });
+        } else {
+            // Old plain text password - direct comparison (for backwards compatibility)
+            if (user.password !== req.body.password) {
+                return res.render('login', { error: 'Invalid email or password' });
+            }
+            req.session.user = { id: user.id, name: user.name, email: user.email, address: user.address, role: user.role };
+            res.redirect(user.role === 'admin' ? '/admin/dashboard' : '/');
+        }
     });
 });
 
@@ -194,14 +214,32 @@ app.get('/register', function (req, res) {
 });
 
 app.post('/register', function (req, res) {
-    var data = [req.body.name, req.body.email, req.body.address, req.body.password, 'user'];
-    db.query('INSERT INTO users (name, email, address, password, role) VALUES (?, ?, ?, ?, ?)', data, function(err, result) {
-        if (err) {
-            var error = err.code === 'ER_DUP_ENTRY' ? 'Email already registered.' : 'Registration failed.';
-            return res.render('register', { error: error });
-        }
-        res.redirect('/login');
-    });
+    var username = req.body.name;
+    var email = req.body.email;
+    var password = req.body.password;
+    var passwordVer = req.body.password; // Add confirm password field in form if needed
+
+    if (password === passwordVer) {
+        const hashedPassword = bcrypt.hashSync(password, 10);
+        console.log('Hashed Password:', hashedPassword);
+
+        db.query(
+            'INSERT INTO users(name, email, address, password, role) VALUES (?, ?, ?, ?, ?)',
+            [username, email, req.body.address, hashedPassword, 'user'],
+            function (error, results, fields) {
+                if (error) {
+                    console.log('Oops some error occurred executing the SQL query', error);
+                    var err = error.code === 'ER_DUP_ENTRY' ? 'Email already registered.' : 'Registration failed.';
+                    return res.render('register', { error: err });
+                } else {
+                    console.log('new user record has been entered successfully entered into the database');
+                    res.redirect('/login');
+                }
+            }
+        );
+    } else {
+        res.send("Oops! your passwords don't match");
+    }
 });
 
 // ============================================
@@ -324,24 +362,39 @@ app.post('/change-password', isLoggedIn, function (req, res) {
             return res.render('change-password', { error: 'An error occurred.', success: null });
         }
         
-        if (results[0].password !== req.body.current_password) {
-            return res.render('change-password', { error: 'Current password is incorrect.', success: null });
-        }
+        var currentHashedPassword = results[0].password;
         
-        if (req.body.new_password !== req.body.confirm_password) {
-            return res.render('change-password', { error: 'New passwords do not match.', success: null });
-        }
+        // Check if current password is hashed or plain text
+        var verifyPassword = currentHashedPassword.startsWith('$2b$') 
+            ? bcrypt.compare(req.body.current_password, currentHashedPassword)
+            : Promise.resolve(currentHashedPassword === req.body.current_password);
         
-        if (req.body.new_password.length < 6) {
-            return res.render('change-password', { error: 'Password must be at least 6 characters.', success: null });
-        }
-        
-        // Update password
-        db.query('UPDATE users SET password = ? WHERE id = ?', [req.body.new_password, req.session.user.id], function(err) {
-            if (err) {
-                return res.render('change-password', { error: 'Failed to update password.', success: null });
+        verifyPassword.then(function(isMatch) {
+            if (!isMatch) {
+                return res.render('change-password', { error: 'Current password is incorrect.', success: null });
             }
-            res.render('change-password', { error: null, success: 'Password changed successfully!' });
+            
+            if (req.body.new_password !== req.body.confirm_password) {
+                return res.render('change-password', { error: 'New passwords do not match.', success: null });
+            }
+            
+            if (req.body.new_password.length < 6) {
+                return res.render('change-password', { error: 'Password must be at least 6 characters.', success: null });
+            }
+            
+            // Hash the new password
+            const hashedPassword = bcrypt.hashSync(req.body.new_password, 10);
+            console.log('New Hashed Password:', hashedPassword);
+            
+            // Update password with hashed version
+            db.query('UPDATE users SET password = ? WHERE id = ?', [hashedPassword, req.session.user.id], function(err) {
+                if (err) {
+                    return res.render('change-password', { error: 'Failed to update password.', success: null });
+                }
+                res.render('change-password', { error: null, success: 'Password changed successfully!' });
+            });
+        }).catch(function(err) {
+            return res.render('change-password', { error: 'An error occurred.', success: null });
         });
     });
 });
