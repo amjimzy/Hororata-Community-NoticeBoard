@@ -1,5 +1,136 @@
+<style>
+/* ================================================
+   NAVBAR LAYOUT — centre links across full width
+   ================================================ */
+
+/*
+ * DESKTOP (>=992px)
+ * The brand sits in the normal flex row and takes up space on the left.
+ * To centre the nav links across the FULL navbar (not just the space
+ * right of the brand) we stretch the collapse panel to cover the whole
+ * container width using absolute positioning.  The brand remains visible
+ * underneath because the collapse background is transparent.
+ *
+ * Inside the collapse:
+ *   • nav links   → only flex child in normal flow → mx-auto centres them
+ *   • right group → absolute, pinned to the right edge
+ */
+@media (min-width: 992px) {
+    .navbar-collapse {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        bottom: 0;
+        display: flex !important;
+        align-items: center;
+        z-index: 1;
+        pointer-events: none;       /* let clicks fall through to the brand */
+    }
+
+    .navbar-nav,
+    .navbar-right-group {
+        pointer-events: auto;       /* links & buttons stay clickable */
+    }
+
+    .navbar-right-group {
+        position: absolute;
+        right: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+}
+
+/* On mobile everything stacks normally inside the collapse panel */
+@media (max-width: 991px) {
+    .navbar-collapse {
+        position: static;
+    }
+
+    .navbar-right-group {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.5rem;
+        width: 100%;
+    }
+}
+
+/* ================================================
+   NAVBAR SEARCH — pill input styles
+   ================================================ */
+
+.navbar-search {
+    flex-shrink: 1;
+    min-width: 0;
+    width: 220px;
+    max-width: 260px;
+}
+
+@media (max-width: 991px) {
+    .navbar-search {
+        width: 100%;
+        max-width: 100%;
+        padding: 0.6rem 0;
+        border-top: 1px solid rgba(255,255,255,0.12);
+        border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+}
+
+.navbar-search .search-pill {
+    position: relative;
+    height: 38px;
+}
+
+.navbar-search .search-input {
+    width: 100%;
+    height: 100%;
+    background: #fff;
+    color: #333;
+    border: 1px solid #ccc;
+    border-radius: 50px;
+    padding: 0 2.4rem 0 1.1rem;
+    font-size: 0.88rem;
+    font-style: italic;
+    outline: none;
+    box-sizing: border-box;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.navbar-search .search-input::placeholder {
+    color: #999;
+    font-style: italic;
+}
+
+.navbar-search .search-input:focus {
+    border-color: #b91c1c;
+    box-shadow: 0 0 0 2px rgba(185, 28, 28, 0.15);
+}
+
+.navbar-search .search-icon {
+    position: absolute;
+    right: 0.85rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 18px;
+    height: 18px;
+    color: #555;
+    cursor: pointer;
+    pointer-events: all;
+}
+
+.navbar-search .search-icon:hover {
+    color: #b91c1c;
+}
+</style>
+
 <nav class="navbar navbar-expand-lg navbar-dark shadow-sm" style="background-color: #171717;">
-    <div class="container-fluid">
+    <div class="container-fluid" style="position: relative;">
+
+        <!-- BRAND / LOGO -->
         <a class="navbar-brand-custom" href="/">
             <img src="/public/images/hororatalogo.png" alt="Hororata Logo" class="logo-image">
             <div class="logo-text">
@@ -7,10 +138,16 @@
                 <div class="logo-subtitle">COMMUNITY NOTICEBOARD</div>
             </div>
         </a>
+
+        <!-- MOBILE TOGGLER -->
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
             <span class="navbar-toggler-icon"></span>
         </button>
+
+        <!-- COLLAPSIBLE SECTION -->
         <div class="collapse navbar-collapse" id="navbarNav">
+
+            <!-- 1. NAV LINKS (centred on desktop) -->
             <ul class="navbar-nav mx-auto">
                 <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
                 <li class="nav-item"><a class="nav-link" href="/notices">Notices</a></li>
@@ -18,38 +155,66 @@
                 <li class="nav-item"><a class="nav-link" href="/about">About</a></li>
                 <li class="nav-item"><a class="nav-link" href="/contact">Contact</a></li>
             </ul>
-            <div class="d-flex gap-2">
-                <% if (user) { %>
-                    <% if (user.role === 'admin') { %>
-                        <div class="dropdown">
-                            <button class="btn btn-danger dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                                Admin Menu
-                            </button>
-                            <ul class="dropdown-menu">
-                                <li><a class="dropdown-item" href="/admin/dashboard">Dashboard</a></li>
-                                <li><a class="dropdown-item" href="/profile">My Profile</a></li>
-                                <li><hr class="dropdown-divider"></li>
-                                <li><a class="dropdown-item" href="/logout">Logout</a></li>
-                            </ul>
-                        </div>
+
+            <!-- 2. SEARCH + USER BUTTONS — pinned to right on desktop -->
+            <div class="navbar-right-group">
+
+                <!-- Search pill -->
+                <form action="/search" method="GET" class="navbar-search">
+                    <div class="search-pill">
+                        <input
+                            type="text"
+                            name="q"
+                            class="search-input"
+                            placeholder="Search..."
+                            aria-label="Search notices and events"
+                            required
+                        >
+                        <button type="submit" class="search-icon" aria-label="Search" style="background:none; border:none; padding:0; display:flex; align-items:center; justify-content:center;">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+                        </button>
+                    </div>
+                </form>
+
+                <!-- User buttons / dropdown -->
+                <div class="d-flex gap-2">
+                    <% if (user) { %>
+                        <% if (user.role === 'admin') { %>
+                            <div class="dropdown">
+                                <button class="btn btn-danger dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                    Admin Menu
+                                </button>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="/admin/dashboard">Dashboard</a></li>
+                                    <li><a class="dropdown-item" href="/profile">My Profile</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item" href="/logout">Logout</a></li>
+                                </ul>
+                            </div>
+                        <% } else { %>
+                            <div class="dropdown">
+                                <button class="btn btn-danger dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                    <%= user.name %>
+                                </button>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="/profile">My Profile</a></li>
+                                    <li><a class="dropdown-item" href="/my-notices">My Notices</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item" href="/logout">Logout</a></li>
+                                </ul>
+                            </div>
+                        <% } %>
                     <% } else { %>
-                        <div class="dropdown">
-                            <button class="btn btn-danger dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                                <%= user.name %>
-                            </button>
-                            <ul class="dropdown-menu">
-                                <li><a class="dropdown-item" href="/profile">My Profile</a></li>
-                                <li><a class="dropdown-item" href="/my-notices">My Notices</a></li>
-                                <li><hr class="dropdown-divider"></li>
-                                <li><a class="dropdown-item" href="/logout">Logout</a></li>
-                            </ul>
-                        </div>
+                        <a href="/login" class="btn btn-outline-danger">Login</a>
+                        <a href="/register" class="btn btn-danger">Create Account</a>
                     <% } %>
-                <% } else { %>
-                    <a href="/login" class="btn btn-outline-danger">Login</a>
-                    <a href="/register" class="btn btn-danger">Create Account</a>
-                <% } %>
-            </div>
-        </div>
-    </div>
+                </div>
+
+            </div><!-- end navbar-right-group -->
+
+        </div><!-- end collapse -->
+    </div><!-- end container-fluid -->
 </nav>
