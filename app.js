@@ -21,61 +21,68 @@ app.use(express.urlencoded({ extended: true }));       // Parse form data
 // ============================================
 // IMAGE UPLOAD CONFIGURATION
 // Configure multer to handle image uploads (up to 5 images, 5MB each)
+// Images are stored in the public/uploads directory with unique filenames
+// Only allow JPEG, PNG, GIF formats for security and consistency
+// Multer configuration for handling image uploads
+// - Storage: Save files to disk with unique names
+// - File Filter: Only allow specific image formats
+// - Limits: Restrict file size to 5MB per image
 // ============================================
-var upload = multer({  //* Image upload settings
-    storage: multer.diskStorage({ //* Store files on disk
-        destination: function (req, file, cb) { cb(null, 'public/uploads/') }, //* Save to /public/uploads/
-        filename: function (req, file, cb) { cb(null, Date.now() + '-' + file.originalname) } //* Unique filename
+var upload = multer({
+    storage: multer.diskStorage({
+        destination: function (req, file, cb) { cb(null, 'public/uploads/') },
+        filename: function (req, file, cb) { cb(null, Date.now() + '-' + file.originalname) } 
     }),
-    fileFilter: function (req, file, cb) { //* Only allow image files
-        var allowed = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif']; // Allowed MIME types
-        cb(null, allowed.includes(file.mimetype)); // Accept or reject file
+    fileFilter: function (req, file, cb) {
+        var allowed = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
+        cb(null, allowed.includes(file.mimetype));
     },
-    limits: { fileSize: 5 * 1024 * 1024 }  // 5MB max per file
+    limits: { fileSize: 5 * 1024 * 1024 }
 });
 
 // ============================================
 // SESSION & MIDDLEWARE
+// Configure session management for user authentication
 // ============================================
 
 app.use(session({
     secret: 'hororata-secret-key-2025',
-    resave: false, // Don't save session if unmodified
-    saveUninitialized: false, // Don't create session until something stored
-    cookie: { maxAge: 3600000 } // Session expires in 1 hour
+    resave: false,
+    saveUninitialized: false,
+    cookie: { maxAge: 3600000 }
 }));
 
-app.use(function(req, res, next) { // Make user data available in all views
-    res.locals.user = req.session.user || null; // Current logged-in user
-    next(); // Proceed to next middleware
+app.use(function(req, res, next) {
+    res.locals.user = req.session.user || null;
+    next();
 });
 
-function isLoggedIn(req, res, next) { // Middleware to check if user is logged in
-    req.session.user ? next() : res.redirect('/login'); // Redirect to login if not logged in
+function isLoggedIn(req, res, next) {
+    req.session.user ? next() : res.redirect('/login');
 }
 
-function isAdmin(req, res, next) { // Middleware to check if user is admin
-    (req.session.user && req.session.user.role === 'admin') ? next() : res.send('Access denied.'); // Deny access if not admin
+function isAdmin(req, res, next) {
+    (req.session.user && req.session.user.role === 'admin') ? next() : res.send('Access denied.');
 }
 
 // ============================================
 // HELPER FUNCTIONS
 // ============================================
 
-function getTimeAgo(date) { // Convert timestamp to "time ago" format
-    var diff = Math.floor((new Date() - new Date(date)) / 1000); // Difference in seconds
-    if (diff < 60) return 'Just now'; // Less than a minute
-    if (diff < 3600) return Math.floor(diff / 60) + ' minutes ago'; // Less than an hour
-    if (diff < 86400) return Math.floor(diff / 3600) + ' hours ago'; // Less than a day
-    if (diff < 604800) return Math.floor(diff / 86400) + ' days ago'; // Less than a week
-    return new Date(date).toLocaleDateString(); // Else return date
+function getTimeAgo(date) {
+    var diff = Math.floor((new Date() - new Date(date)) / 1000);
+    if (diff < 60) return 'Just now';
+    if (diff < 3600) return Math.floor(diff / 60) + ' minutes ago';
+    if (diff < 86400) return Math.floor(diff / 3600) + ' hours ago';
+    if (diff < 604800) return Math.floor(diff / 86400) + ' days ago';
+    return new Date(date).toLocaleDateString();
 }
 
-function getImagesArray(notice) { // Extract images array from notice
-    var images = []; // Default empty array
-    if (notice.images) { // If images field exists
-        try { // Try to parse images
-            var parsed = typeof notice.images === 'string' ? JSON.parse(notice.images) : notice.images; // Parse JSON string if needed
+function getImagesArray(notice) {
+    var images = [];
+    if (notice.images) {
+        try {
+            var parsed = typeof notice.images === 'string' ? JSON.parse(notice.images) : notice.images;
             if (Array.isArray(parsed)) images = parsed.filter(function(img) { return img && img.trim(); });
         } catch(e) {}
     }
@@ -98,9 +105,9 @@ function formatEvent(event) {
     var date = new Date(event.event_date);
     event.day = date.getDate();
     event.month = date.toLocaleString('default', { month: 'short' }).toUpperCase();
-    event.year = date.getFullYear();  // Add year
-    event.time = event.event_time.substring(0, 5);  // Start time
-    event.endTime = event.event_end_time ? event.event_end_time.substring(0, 5) : null;  // End time
+    event.year = date.getFullYear();
+    event.time = event.event_time.substring(0, 5);
+    event.endTime = event.event_end_time ? event.event_end_time.substring(0, 5) : null;
     return event;
 }
 
@@ -122,7 +129,7 @@ function getBadge(category) {
 app.get('/', function (req, res) {
     db.query('SELECT n.*, u.name as author, u.address as location FROM notices n JOIN users u ON n.user_id = u.id WHERE n.status = "active" ORDER BY n.created_at DESC LIMIT 6', function(err, notices) {
         if (err) return res.render('home', { notices: [], events: [] });
-        notices = notices.map(formatNotice);
+        notices = notices.map(formatNotice); 
         db.query('SELECT e.*, u.name as organizer FROM events e JOIN users u ON e.user_id = u.id WHERE e.status = "active" AND e.event_date >= CURDATE() ORDER BY e.event_date ASC LIMIT 3', function(err, events) {
             if (err) return res.render('home', { notices: notices, events: [] });
             events = events.map(formatEvent);
@@ -140,14 +147,14 @@ app.get('/notices', function (req, res) {
 
 app.get('/notice/:id', function (req, res) {
     db.query('SELECT n.*, u.name as author, u.address as location FROM notices n JOIN users u ON n.user_id = u.id WHERE n.id = ? AND n.status = "active"', [req.params.id], function(err, results) {
-        if (err || results.length === 0) return res.redirect('/notices');
+        if (err || results.length === 0) return res.redirect('/notices');e
         var notice = results[0];
         notice.date = getTimeAgo(notice.created_at);
         res.render('notice-detail', { notice: notice });
     });
 });
 
-app.get('/events', function (req, res) {
+app.get('/events', function (req, res) { 
     db.query('SELECT e.*, u.name as organizer FROM events e JOIN users u ON e.user_id = u.id WHERE e.status = "active" AND e.event_date >= CURDATE() ORDER BY e.event_date ASC', function(err, events) {
         if (err) return res.render('events', { events: [] });
         res.render('events', { events: events.map(formatEvent) });
@@ -159,7 +166,7 @@ app.get('/events', function (req, res) {
 // ============================================
 app.get('/search', function (req, res) {
     var query = req.query.q || '';
-    var type  = req.query.type || 'all'; // 'all', 'notices', or 'events'
+    var type  = req.query.type || 'all';
 
     if (!query || query.trim() === '') {
         return res.render('search-results', {
@@ -171,10 +178,10 @@ app.get('/search', function (req, res) {
 
     var searchTerm = '%' + query + '%';
     var noticeSQL = 'SELECT n.*, u.name as author, u.address as location FROM notices n JOIN users u ON n.user_id = u.id WHERE n.status = "active" AND (n.title LIKE ? OR n.description LIKE ? OR n.category LIKE ? OR u.name LIKE ?) ORDER BY n.created_at DESC';
-    var eventSQL  = 'SELECT e.*, u.name as organizer FROM events e JOIN users u ON e.user_id = u.id WHERE e.status = "active" AND e.event_date >= CURDATE() AND (e.title LIKE ? OR e.description LIKE ? OR e.location LIKE ? OR u.name LIKE ?) ORDER BY e.event_date ASC';
+    var eventSQL  = 'SELECT e.*, u.name as organizer FROM events e JOIN users u ON e.user_id = u.id WHERE e.status = "active" AND e.event_date >= CURDATE() AND (e.title LIKE ? OR e.description LIKE ? OR e.location LIKE ? OR u.name LIKE ?) ORDER BY e.event_date ASC'; 
     var params    = [searchTerm, searchTerm, searchTerm, searchTerm];
 
-    function render(notices, events) {
+    function render(notices, events) { 
         var message = null;
         if (type === 'notices' && notices.length === 0) message = 'No notices found';
         if (type === 'events'  && events.length  === 0) message = 'No events found';
@@ -182,7 +189,7 @@ app.get('/search', function (req, res) {
         res.render('search-results', { query: query, type: type, notices: notices, events: events, message: message });
     }
 
-    if (type === 'notices') {
+    if (type === 'notices') {s
         db.query(noticeSQL, params, function(err, notices) {
             if (err) return res.render('search-results', { query: query, type: type, notices: [], events: [], message: 'Search error' });
             render(notices.map(formatNotice), []);
@@ -207,7 +214,7 @@ app.get('/search', function (req, res) {
 app.get('/about', function (req, res) { res.render('about'); });
 app.get('/contact', function (req, res) { res.render('contact'); });
 
-app.get('/404', function (req, res) { 
+app.get('/404', function (req, res) {
     res.status(404).render('404');
 });
 
@@ -239,47 +246,46 @@ app.post('/login', function (req, res) {
 
             req.session.user = {
                 id: user.id,
-                name: user.name,
-                email: user.email,
-                address: user.address,
-                role: user.role
+                name: user.name, 
+                email: user.email, 
+                address: user.address, 
+                role: user.role 
             };
 
-            res.redirect(user.role === 'admin' ? '/admin/dashboard' : '/');
+            res.redirect(user.role === 'admin' ? '/admin/dashboard' : '/'); 
         });
     });
 });
 
-app.get('/logout', function (req, res) {
-    req.session.destroy();
-    res.redirect('/');
+app.get('/logout', function (req, res) { 
+    req.session.destroy(); 
+    res.redirect('/'); 
 });
 
-app.get('/register', function (req, res) {
-    req.session.user ? res.redirect('/') : res.render('register', { error: null });
+app.get('/register', function (req, res) { 
+    req.session.user ? res.redirect('/') : res.render('register', { error: null }); 
 });
 
-app.post('/register', function (req, res) {
-    var username = req.body.name;
-    var email = req.body.email;
-    var password = req.body.password;
-    var passwordVer = req.body.password; // Add confirm password field in form if needed
+app.post('/register', function (req, res) { 
+    var username = req.body.name; 
+    var email = req.body.email; 
+    var password = req.body.password; 
+    var passwordVer = req.body.password; 
 
-    if (password === passwordVer) {
-        const hashedPassword = bcrypt.hashSync(password, 10);
-        console.log('Hashed Password:', hashedPassword);
+    if (password === passwordVer) { 
+        const hashedPassword = bcrypt.hashSync(password, 10); 
+        console.log('Hashed Password:', hashedPassword); 
 
-        db.query(
-            'INSERT INTO users(name, email, address, password, role) VALUES (?, ?, ?, ?, ?)',
-            [username, email, req.body.address, hashedPassword, 'user'],
-            function (error, results, fields) {
-                if (error) {
-                    console.log('Oops some error occurred executing the SQL query', error);
-                    var err = error.code === 'ER_DUP_ENTRY' ? 'Email already registered.' : 'Registration failed.';
-                    return res.render('register', { error: err });
-                } else {
-                    console.log('new user record has been entered successfully entered into the database');
-                    res.redirect('/login');
+        db.query( 
+            'INSERT INTO users(name, email, address, password, role) VALUES (?, ?, ?, ?, ?)', 
+            [username, email, req.body.address, hashedPassword, 'user'], 
+            function (error, results, fields) { 
+                if (error) { 
+                    console.log('Oops some error occurred executing the SQL query', error); 
+                    return res.render('register', { error: err }); 
+                } else { 
+                    console.log('new user record has been entered successfully entered into the database'); 
+                    res.redirect('/login'); 
                 }
             }
         );
@@ -292,61 +298,65 @@ app.post('/register', function (req, res) {
 // PROTECTED ROUTES (Login required)
 // ============================================
 
-app.get('/profile', isLoggedIn, function (req, res) {
-    res.render('profile');
+app.get('/profile', isLoggedIn, function (req, res) { 
+    res.render('profile'); 
 });
 
-app.get('/my-notices', isLoggedIn, function (req, res) {
-    db.query('SELECT n.*, u.name as author, u.address as location FROM notices n JOIN users u ON n.user_id = u.id WHERE n.user_id = ? ORDER BY n.created_at DESC', [req.session.user.id], function(err, notices) {
-        if (err) return res.render('my-notices', { notices: [] });
-        res.render('my-notices', { notices: notices.map(formatNotice) });
+app.get('/my-notices', isLoggedIn, function (req, res) { 
+    db.query('SELECT n.*, u.name as author, u.address as location FROM notices n JOIN users u ON n.user_id = u.id WHERE n.user_id = ? ORDER BY n.created_at DESC', [req.session.user.id], function(err, notices) { 
+        if (err) return res.render('my-notices', { notices: [] }); 
+        res.render('my-notices', { notices: notices.map(formatNotice) }); 
     });
 });
 
-app.get('/post-notice', isLoggedIn, function (req, res) {
-    res.render('post-notice', { error: null, success: null });
+app.get('/post-notice', isLoggedIn, function (req, res) { 
+    res.render('post-notice', { error: null, success: null }); 
 });
 
-app.post('/post-notice', isLoggedIn, upload.array('images', 5), function (req, res) {
-    var imagePaths = req.files ? req.files.map(function(f) { return '/public/uploads/' + f.filename; }) : [];
-    var data = [req.session.user.id, req.body.category, req.body.title, req.body.description, JSON.stringify(imagePaths), getBadge(req.body.category), 'pending'];
+app.post('/post-notice', isLoggedIn, upload.array('images', 5), function (req, res) { 
+    var imagePaths = req.files ? req.files.map(function(f) { return '/public/uploads/' + f.filename; }) : []; 
+    var data = [req.session.user.id, req.body.category, req.body.title, req.body.description, JSON.stringify(imagePaths), getBadge(req.body.category), 'pending']; 
     
-    db.query('INSERT INTO notices (user_id, category, title, description, images, badge, status) VALUES (?, ?, ?, ?, ?, ?, ?)', data, function(err, result) {
-        if (err) return res.render('post-notice', { error: 'Failed to post.', success: null });
-        res.render('post-notice', { error: null, success: 'Notice submitted! Waiting for admin approval.' });
+    db.query('INSERT INTO notices (user_id, category, title, description, images, badge, status) VALUES (?, ?, ?, ?, ?, ?, ?)', data, function(err, result) { 
+        if (err) return res.render('post-notice', { error: 'Failed to post.', success: null }); 
+        res.render('post-notice', { error: null, success: 'Notice submitted! Waiting for admin approval.' }); 
     });
 });
-
-app.get('/edit-notice/:id', isLoggedIn, function (req, res) {
-    var isAdmin = req.session.user.role === 'admin';
+// Render edit notice page with existing notice data for the given notice ID. The user must be logged in and either the creator of the notice or an admin to access this page.
+// Admin users can edit any notice, while regular users can only edit their own notices.
+// If the notice does not exist or the user does not have permission to edit it, redirect to the my-notices page.
+app.get('/edit-notice/:id', isLoggedIn, function (req, res) { 
+    var isAdmin = req.session.user.role === 'admin'; 
     var query = isAdmin ? 
-        'SELECT n.*, u.address as location FROM notices n JOIN users u ON n.user_id = u.id WHERE n.id = ?' :
-        'SELECT n.*, u.address as location FROM notices n JOIN users u ON n.user_id = u.id WHERE n.id = ? AND n.user_id = ?';
-    var params = isAdmin ? [req.params.id] : [req.params.id, req.session.user.id];
+        'SELECT n.*, u.address as location FROM notices n JOIN users u ON n.user_id = u.id WHERE n.id = ?' : 
+        'SELECT n.*, u.address as location FROM notices n JOIN users u ON n.user_id = u.id WHERE n.id = ? AND n.user_id = ?'; 
+    var params = isAdmin ? [req.params.id] : [req.params.id, req.session.user.id]; 
     
-    db.query(query, params, function(err, results) {
-        if (err || results.length === 0) return res.redirect('/my-notices');
-        res.render('edit-notice', { notice: results[0] });
+    db.query(query, params, function(err, results) { 
+        if (err || results.length === 0) return res.redirect('/my-notices'); 
+        res.render('edit-notice', { notice: results[0] }); 
     });
 });
-
-app.post('/edit-notice/:id', isLoggedIn, upload.array('newImages', 5), function (req, res) {
-    var keepImages = [];
-    try { keepImages = JSON.parse(req.body.keepImages || '[]'); } catch(e) {}
-    var newImages = req.files ? req.files.map(function(f) { return '/public/uploads/' + f.filename; }) : [];
-    var finalImages = keepImages.concat(newImages).slice(0, 5);
+// Handle form submission for editing a notice, including image uploads (up to 5 images).
+// The user must be logged in and either the creator of the notice or an admin to edit. The form allows users to keep existing images and upload new ones.
+// The final set of images is limited to 5. The notice is updated in the database with the new data. If there is an error during the update, log the error and redirect to the my-notices page.
+// If the update is successful, redirect to the my-notices page.
+app.post('/edit-notice/:id', isLoggedIn, upload.array('newImages', 5), function (req, res) { 
+    var keepImages = []; 
+    try { keepImages = JSON.parse(req.body.keepImages || '[]'); } catch(e) {} 
+    var newImages = req.files ? req.files.map(function(f) { return '/public/uploads/' + f.filename; }) : []; 
+    var finalImages = keepImages.concat(newImages).slice(0, 5); 
     
-    var isAdmin = req.session.user.role === 'admin';
-    var checkQuery = isAdmin ? 'SELECT * FROM notices WHERE id = ?' : 'SELECT * FROM notices WHERE id = ? AND user_id = ?';
-    var checkParams = isAdmin ? [req.params.id] : [req.params.id, req.session.user.id];
+    var isAdmin = req.session.user.role === 'admin'; 
+    var checkQuery = isAdmin ? 'SELECT * FROM notices WHERE id = ?' : 'SELECT * FROM notices WHERE id = ? AND user_id = ?'; 
+    var checkParams = isAdmin ? [req.params.id] : [req.params.id, req.session.user.id]; 
     
-    db.query(checkQuery, checkParams, function(err, results) {
-        if (err || results.length === 0) return res.redirect('/my-notices');
-        var data = [req.body.category, req.body.title, req.body.description, JSON.stringify(finalImages), getBadge(req.body.category), req.params.id];
-        db.query('UPDATE notices SET category = ?, title = ?, description = ?, images = ?, badge = ? WHERE id = ?', data, function(err) {
+    db.query(checkQuery, checkParams, function(err, results) { 
+        if (err || results.length === 0) return res.redirect('/my-notices'); 
+        var data = [req.body.category, req.body.title, req.body.description, JSON.stringify(finalImages), getBadge(req.body.category), req.params.id]; 
+        db.query('UPDATE notices SET category = ?, title = ?, description = ?, images = ?, badge = ? WHERE id = ?', data, function(err) { 
             if (err) console.error('Error:', err);
-            res.redirect('/my-notices');
-        });
+            res.redirect('/my-notices'); 
     });
 });
 

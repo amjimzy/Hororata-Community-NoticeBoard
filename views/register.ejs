@@ -2,25 +2,25 @@
 <html lang="en">
 <head>
     <%- include('partials/meta.ejs') %>
-    <!-- Page title shown in browser tab -->
+    <!-- ==== Page title shown in browser tab ==== -->
     <title>Register - Hororata Community Noticeboard</title>
     <%- include('partials/header.ejs') %>
 </head>
 <body>
 <%- include('partials/navbar.ejs') %>
-<!-- Registration Form Container -->
+<!-- ==== Registration Form Container ==== -->
 <div class="login-container">
-    <!-- Registration box with shadow and styling -->
+    <!-- ==== Registration box with shadow and styling ==== -->
     <div class="login-box">
         
-        <!-- Form header with icon and title -->
+        <!-- ==== Form header with icon and title ==== -->
         <div class="login-header">
             <img src="/public/images/hororatalogo.png" alt="Hororata Logo" class="login-logo">
             <h2>Join Our Community</h2>
             <p>Create your Hororata account</p>
         </div>
 
-        <!-- Error message display (shown if registration fails) -->
+        <!-- ==== Error message display (shown if registration fails) ==== -->
         <!-- EJS: <% %> = logic, <%= %> = output -->
         <% if (error) { %>
             <div class="alert alert-danger" role="alert">
@@ -28,12 +28,12 @@
             </div>
         <% } %>
 
-        <!-- Registration Form -->
+        <!-- ==== Registration Form ====-->
         <!-- action="/register" = where form data is sent -->
         <!-- method="POST" = HTTP method for sensitive data -->
         <form action="/register" method="POST" class="login-form">
             
-            <!-- Full Name Input -->
+            <!-- ==== Full Name Input ==== -->
             <div class="mb-3">
                 <label for="name" class="form-label">Full Name</label>
                 <!-- name="name" is how server receives this data as req.body.name -->
@@ -41,7 +41,7 @@
                 <input type="text" class="form-control" id="name" name="name" placeholder="John Smith" required>
             </div>
 
-            <!-- Email Input -->
+            <!-- ==== Email Input ==== -->
             <div class="mb-3">
                 <label for="email" class="form-label">Email Address</label>
                 <!-- type="email" provides automatic email format validation -->
@@ -49,15 +49,15 @@
                 <input type="email" class="form-control" id="email" name="email" placeholder="your.email@example.com" required>
             </div>
 
-            <!-- Address Input -->
+            <!-- ==== Address Input ==== -->
             <div class="mb-3">
                 <label for="address" class="form-label">Address</label>
-                <!-- User's residential address -->
+                <!-- ===== User's residential address ==== -->
                 <input type="text" class="form-control" id="address" name="address" placeholder="123 Main Road, Hororata" required>
                 <small class="text-muted">Your residential address in Hororata</small>
             </div>
 
-            <!-- Password Input -->
+            <!-- ==== Password Input ==== -->
             <div class="mb-3">
                 <label for="password" class="form-label">Password</label>
                 <!-- type="password" hides characters for security -->
@@ -66,26 +66,26 @@
                 <small class="text-muted">Minimum 6 characters</small>
             </div>
 
-            <!-- Terms & Conditions Checkbox -->
+            <!-- ==== Terms & Conditions Checkbox ==== -->
             <div class="mb-3 form-check">
                 <!-- Checkbox must be checked to submit (required) -->
                 <input type="checkbox" class="form-check-input" id="terms" required>
                 <label class="form-check-label" for="terms">I agree to the Terms & Conditions</label>
             </div>
 
-            <!-- Submit Button -->
+            <!-- ==== Submit Button ==== -->
             <!-- Sends form data to /register endpoint in app.js -->
             <button type="submit" class="btn btn-danger w-100 btn-lg mb-3">Create Account</button>
         </form>
 
-        <!-- Link to login for existing users -->
+        <!-- ==== Link to login for existing users ==== -->
         <div class="login-footer">
             <p>Already have an account? <a href="/login" style="color: #b91c1c; font-weight: 600;">Login</a></p>
         </div>
     </div>
 </div>
 
-<!-- Footer -->
+<!-- ==== Footer ==== -->
 <footer>
     <%- include('partials/footer.ejs') %>
 </footer>

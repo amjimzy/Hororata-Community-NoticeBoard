@@ -227,7 +227,7 @@
             </div>
         <% } %>
 
-    <!-- ── RESULTS STATE ── -->
+    <!-- RESULTS STATE -->
     <% } else { %>
 
         <!-- Summary banner -->
@@ -245,7 +245,7 @@
             <% } %>
         </div>
 
-        <!-- ── NOTICES SECTION ── -->
+        <!-- NOTICES SECTION -->
         <% if (notices.length > 0) { %>
             <% if (type === 'all' && events.length > 0) { %>
                 <div class="results-section-title">📋 Notices (<%= notices.length %>)</div>
@@ -309,7 +309,7 @@
             </div>
         <% } %>
 
-        <!-- ── EVENTS SECTION ── -->
+        <!-- EVENTS SECTION  -->
         <% if (events.length > 0) { %>
             <% if (type === 'all' && notices.length > 0) { %>
                 <div class="results-section-title">📅 Events (<%= events.length %>)</div>
